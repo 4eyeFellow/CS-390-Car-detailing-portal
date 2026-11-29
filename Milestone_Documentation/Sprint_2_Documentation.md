@@ -35,9 +35,23 @@ Zeke <br>
 - Subset of User Story 6 - Owner should be able to set the times he is available to work from his dashboard<br>
 - Require Database Updates <br>
 
-#Testing Set Up
+# Testing Set Up
 |Item|Details|
 | ------------- | ------------- |
 |Testing Framework|Vitest|
 |Test File Location(s)|tests/app.test.jsx|
 Command to Run Tests| npx vitest run|
+
+# Unit Test Cases
+|Student|Test Name/File|What It Tests|Expected Result|Pass / Fail|
+| ----- | ------------ | ----------- | ------------- | --------- |
+|Finch|-|-|-|-|
+
+# Test Results
+|Item|Details|
+| -- | ----- |
+|Total Tests Run||
+|Tests Passed||
+|Tests Failed||
+|Test Execution Evidence||
+|Failure Explanation||
