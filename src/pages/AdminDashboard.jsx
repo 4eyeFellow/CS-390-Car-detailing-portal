@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useAuth } from '../lib/useAuth'
 import LoyalClients from './admin/LoyalClients'
 import ManageEmployees from './admin/ManageEmployees'
+import WorkHours from './admin/WorkHours'
+import BusinessSettings from './admin/BusinessSettings'
+import BackupStatus from './admin/BackupStatus'
 
 // US 14: staff dashboard. App.jsx only shows this page to the owner and employees.
 // Add more dashboard sections (schedule, packages, ...) as new components in src/pages/admin/
@@ -19,8 +22,15 @@ function AdminDashboard({ navigate }) {
 
       <LoyalClients key={clientListVersion} />
 
-      {/* Only the owner can add or remove employees */}
-      {isOwner && <ManageEmployees onChange={() => setClientListVersion((v) => v + 1)} />}
+      {/* Owner-only sections */}
+      {isOwner && (
+        <>
+          <WorkHours />
+          <BusinessSettings />
+          <ManageEmployees onChange={() => setClientListVersion((v) => v + 1)} />
+          <BackupStatus />
+        </>
+      )}
 
       <div className="container">
         <button onClick={signOut}>Sign Out</button>{' '}
