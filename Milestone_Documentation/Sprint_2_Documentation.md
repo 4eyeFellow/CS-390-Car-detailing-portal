@@ -39,19 +39,29 @@ Zeke <br>
 |Item|Details|
 | ------------- | ------------- |
 |Testing Framework|Vitest|
-|Test File Location(s)|tests/app.test.jsx|
+|Test File Location(s)|tests/app.test.jsx, tests/owner-dashboard.test.jsx|
 Command to Run Tests| npx vitest run|
 
 # Unit Test Cases
 |Student|Test Name/File|What It Tests|Expected Result|Pass / Fail|
 | ----- | ------------ | ----------- | ------------- | --------- |
 |Finch|-|-|-|-|
-
+|Zeke|owner-dashboard.test.jsx: Work hours load|Saved hours fill the weekly form|Monday checked, 09:00 start; Sunday closed|Pass|
+|Zeke|owner-dashboard.test.jsx: Work hours invalid|End time before start time|Error shown, nothing saved|Pass|
+|Zeke|owner-dashboard.test.jsx: Work hours save|Only open days sent to set_work_hours|Saturday 09:00-13:00 sent, "Work hours saved."|Pass|
+|Zeke|owner-dashboard.test.jsx: Time off invalid|Time off ending before it starts|Error shown|Pass|
+|Zeke|owner-dashboard.test.jsx: Settings load|Saved business settings fill the form|Phone and buffer shown|Pass|
+|Zeke|owner-dashboard.test.jsx: Buffer limit|Buffer over 480 minutes|Error shown, nothing saved|Pass|
+|Zeke|owner-dashboard.test.jsx: Empty terms|Blank cancellation terms|Error shown, nothing saved|Pass|
+|Zeke|owner-dashboard.test.jsx: No backups|Backup status with no runs|"none yet" shown|Pass|
+|Zeke|owner-dashboard.test.jsx: Failed backup|Latest backup failed|Warning shown|Pass|
+|Zeke|owner-dashboard.test.jsx: Employee view|Employee opens dashboard|Owner-only sections hidden|Pass|
+|Zeke|owner-dashboard.test.jsx: Owner view|Owner opens dashboard|Work hours, settings, employees, backups shown|Pass|
 # Test Results
 |Item|Details|
 | -- | ----- |
-|Total Tests Run||
-|Tests Passed||
-|Tests Failed||
-|Test Execution Evidence||
+|Total Tests Run|12 run|
+|Tests Passed|12 passed|
+|Tests Failed|0 failed|
+|Test Execution Evidence|![Vitest results: 12 passed](images/zeke-vitest-results.png)|
 |Failure Explanation||
