@@ -1,0 +1,135 @@
+/* Styles for the main navigation page only. Shared styles (colors, buttons, page width) are in src/index.css. */
+
+/* Intro: text on the left, photo on the right */
+
+.home-hero {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(40px, 7vw, 112px) 0;
+}
+
+.home-hero-text {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Photo fades into the white page on its left edge */
+.home-photo {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 16px;
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 35%);
+  mask-image: linear-gradient(to right, transparent, black 35%);
+}
+
+.home h1 {
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 76px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.home-hero p {
+  margin: 0.9em 0 1.6em;
+  color: var(--muted);
+  font-size: 1.15em;
+}
+
+.home-hero .primary {
+  padding: 0.75em 1.4em;
+}
+
+/* Tablets and phones: photo becomes a faint background behind the text */
+@media (max-width: 900px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding: 0;
+    margin: 24px 0 40px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .home-hero-text,
+  .home-photo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .home-hero-text {
+    position: relative;
+    padding: clamp(32px, 8vw, 64px) clamp(20px, 5vw, 40px);
+  }
+
+  .home-photo {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    opacity: 0.15;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Page links */
+
+.home-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.home h2 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+.home-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.home-list li {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-list button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.95em 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+
+.home-list button span {
+  color: var(--muted);
+  transition: transform 0.15s, color 0.15s;
+}
+
+.home-list button:hover {
+  color: var(--accent);
+}
+
+.home-list button:hover span {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.home-note {
+  margin: 64px 0 0;
+  color: var(--muted);
+  font-size: 0.8em;
+}
