@@ -5,6 +5,7 @@ import ManageEmployees from './admin/ManageEmployees'
 import WorkHours from './admin/WorkHours'
 import BusinessSettings from './admin/BusinessSettings'
 import BackupStatus from './admin/BackupStatus'
+import UpcomingJobs from './admin/UpcomingJobs'
 import CalendarConnection from './admin/CalendarConnection'
 import NotificationLog from './admin/NotificationLog'
 
@@ -21,6 +22,8 @@ function AdminDashboard({ navigate }) {
       <p>
         Signed in as {profile?.full_name || profile?.email} (<strong>{profile?.role}</strong>)
       </p>
+
+      <UpcomingJobs />
 
       <LoyalClients key={clientListVersion} />
 

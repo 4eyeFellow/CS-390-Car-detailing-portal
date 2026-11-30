@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from './lib/useAuth'
 
 // Main pages
@@ -24,23 +24,44 @@ const SIGNED_IN_PAGES = ['my_profile']
 // This only hides the page. The database also blocks clients from staff data.
 const STAFF_PAGES = ['admin_dashboard']
 
+// Available pages
+const pages = {
+  navigate_to: NavigateTo,
+  sign_in: SignIn,
+  my_profile: MyProfile,
+  admin_dashboard: AdminDashboard,
+  not_allowed: NotAllowed,
+  form_getclientdetails: GetClientDetails,
+  form_getcardetails: GetCarDetails,
+  form_selectpackage: SelectPackage,
+  form_selectdate: SelectDate,
+  form_reviewsubmit: ReviewSubmit,
+  form_confirmation: Confirmation
+}
+
+// The page named in the address bar, e.g. ".../#form_selectdate" -> "form_selectdate"
+function pageFromUrl() {
+  const name = window.location.hash.slice(1)
+  return pages[name] ? name : 'navigate_to'
+}
+
 function App() {
-  const [page, setPage] = useState('navigate_to')
+  const [page, setPage] = useState(pageFromUrl)
   const { user, profile, isStaff, loading } = useAuth()
 
-  // Available pages
-  const pages = {
-    navigate_to: NavigateTo,
-    sign_in: SignIn,
-    my_profile: MyProfile,
-    admin_dashboard: AdminDashboard,
-    not_allowed: NotAllowed,
-    form_getclientdetails: GetClientDetails,
-    form_getcardetails: GetCarDetails,
-    form_selectpackage: SelectPackage,
-    form_selectdate: SelectDate,
-    form_reviewsubmit: ReviewSubmit,
-    form_confirmation: Confirmation
+  // Browser back / forward buttons: show the page that is now in the address bar
+  useEffect(() => {
+    const showPageFromUrl = () => setPage(pageFromUrl())
+    window.addEventListener('popstate', showPageFromUrl)
+    return () => window.removeEventListener('popstate', showPageFromUrl)
+  }, [])
+
+  // Every page change is saved in the browser history, so the back button returns to the previous page
+  function navigate(newPage) {
+    if (newPage === page) return
+    window.history.pushState(null, '', '#' + newPage)
+    setPage(newPage)
+    window.scrollTo(0, 0)
   }
 
   // Wait until we know who is signed in and their role
@@ -60,7 +81,7 @@ function App() {
 
   return (
     <div>
-      <CurrentPage navigate={setPage} />
+      <CurrentPage navigate={navigate} />
     </div>
   )
 }
