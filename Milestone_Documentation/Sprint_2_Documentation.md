@@ -83,7 +83,7 @@ Command to Run Tests| npx vitest run|
 |Failure Explanation||
 
 ## Finch
-- Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed
+- Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed<br>
 |Item|Details|
 | -- | ----- |
 |Total Tests Run|7 run|
