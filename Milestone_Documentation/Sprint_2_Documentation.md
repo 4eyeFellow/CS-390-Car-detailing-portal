@@ -45,7 +45,13 @@ Command to Run Tests| npx vitest run|
 # Unit Test Cases
 |Student|Test Name/File|What It Tests|Expected Result|Pass / Fail|
 | ----- | ------------ | ----------- | ------------- | --------- |
-|Finch|-|-|-|-|
+|Finch|clientdetails.text.jsx: Empty email box displays an error|The error message that occurs when a client doesn't include an email|Please enter your email address.|Pass|
+|Finch|clientdetails.text.jsx: Empty phone box displays an error|The error message that occurs when a client doesn't include a phone number|Please enter your phone number.|Pass|
+|Finch|clientdetails.text.jsx: Empty name box displays an error|The error message that occurs when a client doesn't include a name|Please enter your name.|Pass|
+|Finch|clientdetails.text.jsx: Invalid phone number displays an error|The contact information will not save to supabase without a phone number of the proper format|Expect save to be invalid|Pass|
+|Finch|clientdetails.text.jsx: Invalid email displays an error|If supabase detects an invalid email, it will display an error message|Error message that includes 'Could not change email:"|Pass|
+|Finch|clientdetails.text.jsx: User correctly updates information excluding email|User receives a saved message if information is saved to supabase|Saved!|Pass|
+|Finch|clientdetails.text.jsx: User correctly updates email|User recieves a saved message if email is updated in supabase|Saved!|Pass|
 |Zeke|owner-dashboard.test.jsx: Work hours load|Saved hours fill the weekly form|Monday checked, 09:00 start; Sunday closed|Pass|
 |Zeke|owner-dashboard.test.jsx: Work hours invalid|End time before start time|Error shown, nothing saved|Pass|
 |Zeke|owner-dashboard.test.jsx: Work hours save|Only open days sent to set_work_hours|Saturday 09:00-13:00 sent, "Work hours saved."|Pass|
@@ -66,6 +72,7 @@ Command to Run Tests| npx vitest run|
 |Zeke|emails-calendar.test.jsx: Log failures|A failed item|Warning at top plus the error text|Pass|
 |Zeke|emails-calendar.test.jsx: Log empty|No activity yet|"Nothing sent yet."|Pass|
 # Test Results
+## Zeke
 |Item|Details|
 | -- | ----- |
 |Total Tests Run|12 run|
@@ -73,4 +80,14 @@ Command to Run Tests| npx vitest run|
 |Tests Failed|0 failed|
 |Test Execution Evidence|![Vitest results: 12 passed](images/zeke-vitest-results.png)|
 |Test Execution Evidence|![Email and calendar proof](images/part-12-13-proof.png)|
+|Failure Explanation||
+
+## Finch
+- Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed
+|Item|Details|
+| -- | ----- |
+|Total Tests Run|7 run|
+|Tests Passed|7 passed|
+|Tests Failed|0 failed|
+|Test Execution Evidence|![Vitest results: 7 passed](images/Test-function-terminal-output.png)|
 |Failure Explanation||
