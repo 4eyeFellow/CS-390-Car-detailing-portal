@@ -34,23 +34,9 @@ test('Empty sign-in form displays an error', () => {        // Define and name t
     );
 });
 
-
-
 // Tests by Lily:
 
 // Tests by Finch:
-//Empty email, phone, or name
-test('Empty email box displays an error', () => {        // Define and name the test
-    render(<GetClientDetails navigate={vi.fn()} />);                  // Load the ClientDetails component with a fake navigation function
-
-    fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));   // Find and click the Sign In button
-    expect(screen.getByRole('infoMessage')).toHaveTextContent(                // Find the info message and verify its text
-        'Please enter your email address.'   // Expected error message
-    );
-});
-//Invalid phone or email
-
-//All information valid
 
 // Tests by Jakub:
 

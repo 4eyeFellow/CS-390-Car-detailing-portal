@@ -62,10 +62,6 @@ function GetClientDetails({ navigate }) {
     setInfoMessage('Please enter your email address.')
     return
   }
-  if (!newAddress) {
-    setInfoMessage('Please enter your detailing address.')
-    return
-  }
   
   // 1. Name and phone go in the profiles table.
   //    .select() returns the updated rows, so a silent RLS block shows up as an empty list.
