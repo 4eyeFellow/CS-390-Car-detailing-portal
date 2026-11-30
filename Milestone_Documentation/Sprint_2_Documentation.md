@@ -82,8 +82,8 @@ Command to Run Tests| npx vitest run|
 |Test Execution Evidence|![Email and calendar proof](images/part-12-13-proof.png)|
 |Failure Explanation||
 
+
 ## Finch
-- Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed<br>
 |Item|Details|
 | -- | ----- |
 |Total Tests Run|7 run|
@@ -91,3 +91,4 @@ Command to Run Tests| npx vitest run|
 |Tests Failed|0 failed|
 |Test Execution Evidence|![Vitest results: 7 passed](images/client-details-test-confirmation.png)|
 |Failure Explanation||
+- Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed<br>
