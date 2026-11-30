@@ -34,8 +34,6 @@ test('Empty sign-in form displays an error', () => {        // Define and name t
     );
 });
 
-
-
 // Tests by Lily:
 
 // Tests by Finch:
