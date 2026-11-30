@@ -5,6 +5,7 @@ import ManageEmployees from './admin/ManageEmployees'
 import WorkHours from './admin/WorkHours'
 import BusinessSettings from './admin/BusinessSettings'
 import BackupStatus from './admin/BackupStatus'
+import UpcomingJobs from './admin/UpcomingJobs'
 
 // US 14: staff dashboard. App.jsx only shows this page to the owner and employees.
 // Add more dashboard sections (schedule, packages, ...) as new components in src/pages/admin/
@@ -19,6 +20,8 @@ function AdminDashboard({ navigate }) {
       <p>
         Signed in as {profile?.full_name || profile?.email} (<strong>{profile?.role}</strong>)
       </p>
+
+      <UpcomingJobs />
 
       <LoyalClients key={clientListVersion} />
 
