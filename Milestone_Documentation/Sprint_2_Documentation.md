@@ -39,7 +39,7 @@ Zeke <br>
 |Item|Details|
 | ------------- | ------------- |
 |Testing Framework|Vitest|
-|Test File Location(s)|tests/app.test.jsx, tests/owner-dashboard.test.jsx|
+|Test File Location(s)|tests/app.test.jsx, tests/owner-dashboard.test.jsx, src/lib/jobTime.test.js, src/lib/travelTime.test.js, src/lib/timeSlots.test.js|
 Command to Run Tests| npx vitest run|
 
 # Unit Test Cases
@@ -71,6 +71,31 @@ Command to Run Tests| npx vitest run|
 |Zeke|emails-calendar.test.jsx: Log labels|Recent emails and calendar updates|Readable labels, retries counted|Pass|
 |Zeke|emails-calendar.test.jsx: Log failures|A failed item|Warning at top plus the error text|Pass|
 |Zeke|emails-calendar.test.jsx: Log empty|No activity yet|"Nothing sent yet."|Pass|
+|Jakub|jobTime.test.js: Package only|Job time with no add-ons|Package time (180 min)|Pass|
+|Jakub|jobTime.test.js: Package + add-ons|Every chosen add-on is added to the job time|210 min, then 255 min|Pass|
+|Jakub|jobTime.test.js: No package|Job time before a package is chosen|0|Pass|
+|Jakub|jobTime.test.js: Minutes only|Time under an hour is shown nicely|"45 min"|Pass|
+|Jakub|jobTime.test.js: Whole hours|Time on a whole hour is shown nicely|"2 hr"|Pass|
+|Jakub|jobTime.test.js: Hours and minutes|Time with hours and minutes is shown nicely|"3 hr 30 min"|Pass|
+|Jakub|travelTime.test.js: Empty address|Calculate with an empty address box|"Please enter the address where the car will be."|Pass|
+|Jakub|travelTime.test.js: Drive time|Drive time from the business, rounded up|5.5 min shown as 6 min|Pass|
+|Jakub|travelTime.test.js: Same address once|The same address is only looked up one time|No second address lookup|Pass|
+|Jakub|travelTime.test.js: Address not found|Address the map can't find|"We could not find that address..."|Pass|
+|Jakub|travelTime.test.js: Too far away|Address more than an hour away|"Sorry, that address is outside our service area."|Pass|
+|Jakub|travelTime.test.js: No road|Address with no road to it|"Sorry, that address is outside our service area."|Pass|
+|Jakub|travelTime.test.js: Map service down|Map service fails, then works on the next try|"Please try again" message, then 10 min|Pass|
+|Jakub|travelTime.test.js: Drive between jobs|Drive time between two job addresses (owner's Upcoming Jobs)|16 min|Pass|
+|Jakub|travelTime.test.js: Unknown job address|One job address can't be found|Nothing shown (null)|Pass|
+|Jakub|timeSlots.test.js: First and last slot|Slots start after the drive on the half hour and end before closing|8:30 AM to 1:00 PM for a 2 hr job|Pass|
+|Jakub|timeSlots.test.js: Half-hour starts|Start times are only on :00 or :30|All times end in :00 or :30|Pass|
+|Jakub|timeSlots.test.js: Work days only|Only days the owner works, next 14 days|Mondays and Saturdays only|Pass|
+|Jakub|timeSlots.test.js: Job too long|Job longer than a day's work hours|That day is hidden|Pass|
+|Jakub|timeSlots.test.js: Booked appointment|Booked time (and the drive to it) is blocked|8:30, 9:00, 9:30 AM and 2:30 PM only|Pass|
+|Jakub|timeSlots.test.js: Past times|Times that already passed today|First slot is 11:30 AM at 11:00 AM|Pass|
+|Jakub|timeSlots.test.js: Fully booked|Everything is booked|No days shown|Pass|
+|Jakub|timeSlots.test.js: Daylight saving time|Times before and after the clocks change|Both show the right Evansville time|Pass|
+|Jakub|timeSlots.test.js: Load schedule|Work hours and booked times load from the database|Busy times turned into dates|Pass|
+|Jakub|timeSlots.test.js: Load error|Database returns an error|Error is thrown|Pass|
 # Test Results
 ## Zeke
 |Item|Details|
@@ -92,3 +117,14 @@ Command to Run Tests| npx vitest run|
 |Test Execution Evidence|![Vitest results: 7 passed](images/client-details-test-confirmation.png)|
 |Failure Explanation||
 - Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed<br>
+
+
+## Jakub
+|Item|Details|
+| -- | ----- |
+|Total Tests Run|25 run|
+|Tests Passed|25 passed|
+|Tests Failed|0 failed|
+|Test Execution Evidence|![Vitest results: 25 passed](images/jakub-vitest-results.png)|
+|Failure Explanation||
+- Run with `npx vitest run src/lib`. The map services and the database are faked in these tests, so they don't need the internet or a login<br>
