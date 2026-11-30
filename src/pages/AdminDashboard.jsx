@@ -6,6 +6,8 @@ import WorkHours from './admin/WorkHours'
 import BusinessSettings from './admin/BusinessSettings'
 import BackupStatus from './admin/BackupStatus'
 import UpcomingJobs from './admin/UpcomingJobs'
+import CalendarConnection from './admin/CalendarConnection'
+import NotificationLog from './admin/NotificationLog'
 
 // US 14: staff dashboard. App.jsx only shows this page to the owner and employees.
 // Add more dashboard sections (schedule, packages, ...) as new components in src/pages/admin/
@@ -31,6 +33,8 @@ function AdminDashboard({ navigate }) {
           <WorkHours />
           <BusinessSettings />
           <ManageEmployees onChange={() => setClientListVersion((v) => v + 1)} />
+          <CalendarConnection />
+          <NotificationLog />
           <BackupStatus />
         </>
       )}

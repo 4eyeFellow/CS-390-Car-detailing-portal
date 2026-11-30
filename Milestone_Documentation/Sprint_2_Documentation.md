@@ -57,6 +57,14 @@ Command to Run Tests| npx vitest run|
 |Zeke|owner-dashboard.test.jsx: Failed backup|Latest backup failed|Warning shown|Pass|
 |Zeke|owner-dashboard.test.jsx: Employee view|Employee opens dashboard|Owner-only sections hidden|Pass|
 |Zeke|owner-dashboard.test.jsx: Owner view|Owner opens dashboard|Work hours, settings, employees, backups shown|Pass|
+|Zeke|emails-calendar.test.jsx: Calendar not connected|Status when no Google account is linked|Connect button shown|Pass|
+|Zeke|emails-calendar.test.jsx: Calendar connected|Status when linked|Google account email and Disconnect shown|Pass|
+|Zeke|emails-calendar.test.jsx: Connect error|Connect when the function fails|Calls google-oauth, shows an error|Pass|
+|Zeke|emails-calendar.test.jsx: Connected return|Back from Google with ?calendar=connected|Success message, URL cleaned|Pass|
+|Zeke|emails-calendar.test.jsx: Denied return|Back from Google after Cancel|"was not connected" shown|Pass|
+|Zeke|emails-calendar.test.jsx: Log labels|Recent emails and calendar updates|Readable labels, retries counted|Pass|
+|Zeke|emails-calendar.test.jsx: Log failures|A failed item|Warning at top plus the error text|Pass|
+|Zeke|emails-calendar.test.jsx: Log empty|No activity yet|"Nothing sent yet."|Pass|
 # Test Results
 |Item|Details|
 | -- | ----- |
@@ -64,4 +72,5 @@ Command to Run Tests| npx vitest run|
 |Tests Passed|12 passed|
 |Tests Failed|0 failed|
 |Test Execution Evidence|![Vitest results: 12 passed](images/zeke-vitest-results.png)|
+|Test Execution Evidence|![Email and calendar proof](images/part-12-13-proof.png)|
 |Failure Explanation||
