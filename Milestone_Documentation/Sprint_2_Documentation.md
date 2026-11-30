@@ -89,5 +89,5 @@ Command to Run Tests| npx vitest run|
 |Total Tests Run|7 run|
 |Tests Passed|7 passed|
 |Tests Failed|0 failed|
-|Test Execution Evidence|![Vitest results: 7 passed](images/Test%function%terminal%output.png)|
+|Test Execution Evidence|![Vitest results: 7 passed](images/client-details-test-confirmation.png)|
 |Failure Explanation||
