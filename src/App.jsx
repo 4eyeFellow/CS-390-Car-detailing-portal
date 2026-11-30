@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { useAuth } from './lib/useAuth'
 
@@ -7,6 +6,7 @@ import NavigateTo from './pages/NavigateTo'
 import SignIn from './pages/SignIn'
 import MyProfile from './pages/MyProfile'
 import AdminDashboard from './pages/AdminDashboard'
+import AppointmentList from './pages/AppointmentList'
 import NotAllowed from './pages/NotAllowed'
 
 // Booking form pages
@@ -18,11 +18,19 @@ import ReviewSubmit from './pages/form/ReviewSubmit'
 import Confirmation from './pages/form/Confirmation'
 
 // Pages that need someone signed in
-const SIGNED_IN_PAGES = ['my_profile']
+const SIGNED_IN_PAGES = [
+  'my_profile',
+  'form_getclientdetails',
+  'form_getcardetails',
+  'form_selectpackage',
+  'form_selectdate',
+  'form_reviewsubmit',
+  'form_confirmation'
+]
 
 // Pages only the owner and employees can open (US 14).
 // This only hides the page. The database also blocks clients from staff data.
-const STAFF_PAGES = ['admin_dashboard']
+const STAFF_PAGES = ['admin_dashboard', 'appointment_list']
 
 // Available pages
 const pages = {
@@ -30,6 +38,7 @@ const pages = {
   sign_in: SignIn,
   my_profile: MyProfile,
   admin_dashboard: AdminDashboard,
+  appointment_list: AppointmentList,
   not_allowed: NotAllowed,
   form_getclientdetails: GetClientDetails,
   form_getcardetails: GetCarDetails,
@@ -75,6 +84,8 @@ function App() {
     pageToShow = user ? 'not_allowed' : 'sign_in'
   } else if (SIGNED_IN_PAGES.includes(page) && !user) {
     pageToShow = 'sign_in'
+  } else if (SIGNED_IN_PAGES.includes(page) && isStaff) {
+    pageToShow = 'admin_dashboard'
   }
 
   const CurrentPage = pages[pageToShow]

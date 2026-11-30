@@ -116,6 +116,10 @@ function MyProfile({ navigate }) {
       <p>Signed in as {user.email}</p>
       {loadError && <p role="alert">{loadError}</p>}
 
+      <button className="primary" onClick={() => navigate('form_getclientdetails')}>
+        Book a Detail
+      </button>
+
       <h2>My Info</h2>
       <p>This is filled in for you automatically when you book.</p>
       <form onSubmit={saveInfo} style={{ maxWidth: '360px' }}>
@@ -183,7 +187,7 @@ function MyProfile({ navigate }) {
 
       <div className="container">
         <button onClick={signOut}>Sign Out</button>{' '}
-        <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+        <button onClick={() => navigate('navigate_to')}>Home</button>
       </div>
     </div>
   )
