@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../lib/useAuth'
+import SiteLayout from '../../components/SiteLayout'
 
 // US 1: Update and store client information
 
@@ -92,14 +93,16 @@ function GetClientDetails({ navigate }) {
 }
 
   return (
+    <SiteLayout navigate={navigate}>
     <div className="page">
+      <div className="container">
       <h1>Personal Information</h1>
       <p>Signed in as {user.email}</p>
       {loadError && <p role="alert">{loadError}</p>}
+      </div>
 
-      <h2>My Info</h2>
       <form onSubmit={saveInfo} style={{ maxWidth: '360px' }}>
-
+        <div className="container">
         <label htmlFor="profile-name">Full name</label><br />
         <input id="profile-name" type="text" style={{ width: '100%' }}
           value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
@@ -112,17 +115,20 @@ function GetClientDetails({ navigate }) {
         <input id="profile-email" type="email" style={{ width: '100%' }}
           value={email} onChange={(e) => { setEmail(e.target.value); setInfoMessage('') }} />
         <br /><br />
-        <br /><br />
+        </div>
+        <div className="container">
         <button type="submit">Save</button>
         {infoMessage && <span role="status"> {infoMessage}</span>}
-
+        </div>
+        
       </form>
 
       <div className="container">
-        <button onClick={signOut}>Sign Out</button>{' '}
-        <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+        <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>{' '}
+        <button className="styled" onClick={() => navigate('form_getcardetails')}> Continue</button>
       </div>
     </div>
+    </SiteLayout>
   )
 }
 
