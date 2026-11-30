@@ -1,5 +1,5 @@
-/* Clean design used only on: the main page, Car Details, Select Date and Upcoming Jobs (admin).
-   Everything is inside .styled, so other pages keep the plain styles from src/index.css.
+/* Clean design used on every page. Each page is wrapped in <SiteLayout> (see SiteLayout.jsx).
+   Everything is inside .styled, so it doesn't fight with the basic styles in src/index.css.
    :where(.styled) adds no extra weight, so a page's own CSS file can still change these rules.
    Sizes use clamp(min, grows with screen, max) so pages fit every monitor. */
 
@@ -196,4 +196,64 @@
 
 :where(.styled) .list-row:last-child {
   border-bottom: none;
+}
+
+/* Row of buttons */
+:where(.styled) .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1.5em;
+  padding: 0;
+}
+
+:where(.styled) hr {
+  margin: 1.25em 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+:where(.styled) ul {
+  padding-left: 1.2em;
+}
+
+:where(.styled) li {
+  margin-bottom: 0.4em;
+}
+
+/* TABLES (admin lists) */
+
+:where(.styled) table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+:where(.styled) th,
+:where(.styled) td {
+  padding: 0.65em 0.8em;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+:where(.styled) th {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
+/* ADMIN DASHBOARD: wider page, each section in its own box */
+
+:where(.styled) .admin-page {
+  max-width: none;
+}
+
+:where(.styled) .admin-page > section {
+  margin: 1.5em 0;
+  padding: 1.25em 1.5em;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+:where(.styled) .admin-page > section > h2:first-child {
+  margin-top: 0;
 }

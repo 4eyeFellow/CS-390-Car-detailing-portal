@@ -2,7 +2,7 @@ import SiteHeader from './SiteHeader'
 import './SiteLayout.css'
 
 // Wraps a page in the clean design: centered width, top bar and the styles from SiteLayout.css.
-// Used on the main page, Car Details and Select Date. Other pages are not affected.
+// Every page is wrapped in this, so the whole site looks the same.
 function SiteLayout({ navigate, children }) {
   return (
     <div className="styled site">

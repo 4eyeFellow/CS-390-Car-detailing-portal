@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../lib/useAuth'
 import { formatDateTime, formatPrice } from '../lib/format'
+import SiteLayout from '../components/SiteLayout'
 
 // US 13: a signed-in client's saved info, saved vehicles and appointment history.
 // App.jsx only shows this page to signed-in users.
@@ -111,85 +112,87 @@ function MyProfile({ navigate }) {
   }
 
   return (
-    <div className="page">
-      <h1>My Profile</h1>
-      <p>Signed in as {user.email}</p>
-      {loadError && <p role="alert">{loadError}</p>}
+    <SiteLayout navigate={navigate}>
+      <div className="page">
+        <h1>My Profile</h1>
+        <p>Signed in as {user.email}</p>
+        {loadError && <p role="alert">{loadError}</p>}
 
-      <button className="primary" onClick={() => navigate('form_getclientdetails')}>
-        Book a Detail
-      </button>
+        <button className="primary" onClick={() => navigate('form_getclientdetails')}>
+          Book a Detail
+        </button>
 
-      <h2>My Info</h2>
-      <p>This is filled in for you automatically when you book.</p>
-      <form onSubmit={saveInfo} style={{ maxWidth: '360px' }}>
-        <label htmlFor="profile-name">Full name</label><br />
-        <input id="profile-name" type="text" style={{ width: '100%' }}
-          value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
-        <br /><br />
-        <label htmlFor="profile-phone">Phone</label><br />
-        <input id="profile-phone" type="tel" style={{ width: '100%' }}
-          value={phone} onChange={(e) => { setPhone(e.target.value); setInfoMessage('') }} />
-        <br /><br />
-        <button type="submit">Save</button>
-        {infoMessage && <span role="status"> {infoMessage}</span>}
-      </form>
+        <h2>My Info</h2>
+        <p>This is filled in for you automatically when you book.</p>
+        <form onSubmit={saveInfo} style={{ maxWidth: '360px' }}>
+          <label htmlFor="profile-name">Full name</label><br />
+          <input id="profile-name" type="text" style={{ width: '100%' }}
+            value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
+          <br /><br />
+          <label htmlFor="profile-phone">Phone</label><br />
+          <input id="profile-phone" type="tel" style={{ width: '100%' }}
+            value={phone} onChange={(e) => { setPhone(e.target.value); setInfoMessage('') }} />
+          <br /><br />
+          <button type="submit">Save</button>
+          {infoMessage && <span role="status"> {infoMessage}</span>}
+        </form>
 
-      <h2>My Vehicles</h2>
-      {vehicles.length === 0 ? (
-        <p>No saved vehicles yet. They're saved when you book.</p>
-      ) : (
-        <ul>
-          {vehicles.map((v) => (
-            <li key={v.id}>
-              {vehicleLabel(v)}
-              {v.color && `, ${v.color}`}
-              {v.condition && ` (condition: ${v.condition})`}
-            </li>
-          ))}
-        </ul>
-      )}
+        <h2>My Vehicles</h2>
+        {vehicles.length === 0 ? (
+          <p>No saved vehicles yet. They're saved when you book.</p>
+        ) : (
+          <ul>
+            {vehicles.map((v) => (
+              <li key={v.id}>
+                {vehicleLabel(v)}
+                {v.color && `, ${v.color}`}
+                {v.condition && ` (condition: ${v.condition})`}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <h2>Upcoming Appointments</h2>
-      {upcoming.length === 0 ? (
-        <p>No upcoming appointments.</p>
-      ) : (
-        <ul>
-          {upcoming.map((a) => (
-            <li key={a.id} style={{ marginBottom: '10px' }}>
-              <strong>{formatDateTime(a.starts_at)}</strong>: {a.packages?.name ?? 'Detail'}
-              {' '}for {a.vehicles ? vehicleLabel(a.vehicles) : 'your vehicle'}, {formatPrice(a.total_price_cents)} ({a.status})
-              <br />
-              {a.service_address}
-              <br />
-              {a.cancellable ? (
-                <button onClick={() => cancelAppointment(a.id)}>Cancel</button>
-              ) : (
-                <small>Can't be cancelled online within {CANCEL_DAYS_NOTICE} days. Please call to change it.</small>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+        <h2>Upcoming Appointments</h2>
+        {upcoming.length === 0 ? (
+          <p>No upcoming appointments.</p>
+        ) : (
+          <ul>
+            {upcoming.map((a) => (
+              <li key={a.id} style={{ marginBottom: '10px' }}>
+                <strong>{formatDateTime(a.starts_at)}</strong>: {a.packages?.name ?? 'Detail'}
+                {' '}for {a.vehicles ? vehicleLabel(a.vehicles) : 'your vehicle'}, {formatPrice(a.total_price_cents)} ({a.status})
+                <br />
+                {a.service_address}
+                <br />
+                {a.cancellable ? (
+                  <button onClick={() => cancelAppointment(a.id)}>Cancel</button>
+                ) : (
+                  <small>Can't be cancelled online within {CANCEL_DAYS_NOTICE} days. Please call to change it.</small>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <h2>Appointment History</h2>
-      {history.length === 0 ? (
-        <p>No past appointments yet.</p>
-      ) : (
-        <ul>
-          {history.map((a) => (
-            <li key={a.id}>
-              {formatDateTime(a.starts_at)}: {a.packages?.name ?? 'Detail'}, {formatPrice(a.total_price_cents)} ({a.status})
-            </li>
-          ))}
-        </ul>
-      )}
+        <h2>Appointment History</h2>
+        {history.length === 0 ? (
+          <p>No past appointments yet.</p>
+        ) : (
+          <ul>
+            {history.map((a) => (
+              <li key={a.id}>
+                {formatDateTime(a.starts_at)}: {a.packages?.name ?? 'Detail'}, {formatPrice(a.total_price_cents)} ({a.status})
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <div className="container">
-        <button onClick={signOut}>Sign Out</button>{' '}
-        <button onClick={() => navigate('navigate_to')}>Home</button>
+        <div className="container">
+          <button onClick={signOut}>Sign Out</button>{' '}
+          <button onClick={() => navigate('navigate_to')}>Home</button>
+        </div>
       </div>
-    </div>
+    </SiteLayout>
   )
 }
 

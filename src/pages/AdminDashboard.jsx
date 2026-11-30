@@ -9,6 +9,7 @@ import UpcomingJobs from './admin/UpcomingJobs'
 import CalendarConnection from './admin/CalendarConnection'
 import NotificationLog from './admin/NotificationLog'
 import ManageServices from './admin/ManageServices'
+import SiteLayout from '../components/SiteLayout'
 
 // US 14: staff dashboard. App.jsx only shows this page to the owner and employees.
 // Add more dashboard sections (schedule, packages, ...) as new components in src/pages/admin/
@@ -18,34 +19,36 @@ function AdminDashboard({ navigate }) {
   const [clientListVersion, setClientListVersion] = useState(0) // bump to reload the client list
 
   return (
-    <div className="page">
-      <h1>Admin Dashboard</h1>
-      <p>
-        Signed in as {profile?.full_name || profile?.email} (<strong>{profile?.role}</strong>)
-      </p>
+    <SiteLayout navigate={navigate}>
+      <div className="page admin-page">
+        <h1>Admin Dashboard</h1>
+        <p>
+          Signed in as {profile?.full_name || profile?.email} (<strong>{profile?.role}</strong>)
+        </p>
 
-      <UpcomingJobs />
+        <UpcomingJobs />
 
-      <LoyalClients key={clientListVersion} />
+        <LoyalClients key={clientListVersion} />
 
-      {/* Owner-only sections */}
-      {isOwner && (
-        <>
-          <ManageServices />
-          <WorkHours />
-          <BusinessSettings />
-          <ManageEmployees onChange={() => setClientListVersion((v) => v + 1)} />
-          <CalendarConnection />
-          <NotificationLog />
-          <BackupStatus />
-        </>
-      )}
+        {/* Owner-only sections */}
+        {isOwner && (
+          <>
+            <ManageServices />
+            <WorkHours />
+            <BusinessSettings />
+            <ManageEmployees onChange={() => setClientListVersion((v) => v + 1)} />
+            <CalendarConnection />
+            <NotificationLog />
+            <BackupStatus />
+          </>
+        )}
 
-      <div className="container">
-        <button onClick={signOut}>Sign Out</button>{' '}
-        <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+        <div className="container">
+          <button onClick={signOut}>Sign Out</button>{' '}
+          <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+        </div>
       </div>
-    </div>
+    </SiteLayout>
   )
 }
 
