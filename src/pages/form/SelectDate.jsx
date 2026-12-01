@@ -14,9 +14,9 @@ function SelectDate({ navigate }) {
   const [addOns, setAddOns] = useState([])
   const [loadError, setLoadError] = useState('')
 
-  // Choices from the Select Package page (or the temporary picker below)
-  const [packageId, setPackageId] = useState(draft.packageId)
-  const [addOnIds, setAddOnIds] = useState(draft.addOnIds)
+  // Choices from the Select Package page
+  const packageId = draft.packageId
+  const addOnIds = draft.addOnIds
 
   const [address, setAddress] = useState(draft.serviceAddress)
   const [travelMinutes, setTravelMinutes] = useState(draft.travelMinutes)
@@ -70,15 +70,6 @@ function SelectDate({ navigate }) {
   const slotStillOpen = openDays.some((d) => d.slots.some((s) => s.toISOString() === startsAt))
   const chosenSlot = slotStillOpen ? startsAt : null
 
-  function handlePackageChange(event) {
-    setPackageId(event.target.value || null)
-    setError('')
-  }
-
-  function handleAddOnChange(id, checked) {
-    setAddOnIds(checked ? [...addOnIds, id] : addOnIds.filter((a) => a !== id))
-  }
-
   function handleAddressChange(event) {
     setAddress(event.target.value)
     setTravelMinutes(null) // the old travel time no longer matches
@@ -122,27 +113,12 @@ function SelectDate({ navigate }) {
         <h1>Select Date</h1>
         {loadError && <p role="alert">{loadError}</p>}
 
-        {/* Temporary picker until the Select Package page saves the choice with saveBookingDraft() */}
-        {!draft.packageId && (
+        {/* Opened without choosing a package first (e.g. a new tab): send them to Select Package */}
+        {!packageId && (
           <>
-            <h2>Package (temporary)</h2>
-            <p>Pick here until the Select Package page is finished.</p>
-            <select value={packageId ?? ''} onChange={handlePackageChange}>
-              <option value="">Choose a package</option>
-              {packages.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-            {addOns.map((a) => (
-              <label key={a.id} style={{ display: 'block', marginTop: '10px' }}>
-                <input
-                  type="checkbox"
-                  checked={addOnIds.includes(a.id)}
-                  onChange={(event) => handleAddOnChange(a.id, event.target.checked)}
-                />
-                {' '}{a.name}
-              </label>
-            ))}
+            <h2>Package</h2>
+            <p>You haven't chosen a package yet.</p>
+            <button className="primary" onClick={() => navigate('form_selectpackage')}>Choose a package</button>
           </>
         )}
 

@@ -125,7 +125,7 @@ function GetClientDetails({ navigate }) {
 
       <div className="container">
         <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>{' '}
-        <button className="styled" onClick={() => navigate('form_getcardetails')}> Continue</button>
+        <button className="primary" onClick={() => navigate('form_getcardetails')}>Continue</button>
       </div>
     </div>
     </SiteLayout>

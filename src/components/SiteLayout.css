@@ -198,13 +198,17 @@
   border-bottom: none;
 }
 
-/* Row of buttons */
 :where(.styled) .container {
+  padding: 0;
+}
+
+/* Row of buttons: only a .container that holds nothing but buttons,
+   so a .container around a heading or form fields still stacks normally */
+:where(.styled) .container:not(:has(> :not(button))) {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 1.5em;
-  padding: 0;
 }
 
 :where(.styled) hr {
