@@ -27,7 +27,7 @@ function LoyalClients() {
   }, [])
 
   const shown = loyalOnly ? clients.filter((c) => c.completed_visits >= LOYAL_VISITS) : clients
-  const cell = { border: '1px solid black', padding: '6px', textAlign: 'left' }
+  const cell = { textAlign: 'left' } // lines and spacing come from SiteLayout.css
 
   return (
     <section>

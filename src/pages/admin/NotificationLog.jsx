@@ -41,7 +41,7 @@ function NotificationLog() {
     return () => { ignore = true }
   }, [])
 
-  const cell = { border: '1px solid black', padding: '6px', textAlign: 'left', verticalAlign: 'top' }
+  const cell = { textAlign: 'left', verticalAlign: 'top' } // lines and spacing come from SiteLayout.css
   const failedCount = jobs?.filter((j) => j.status === 'failed').length ?? 0
 
   return (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../lib/useAuth'
+import SiteLayout from '../components/SiteLayout'
 
 // US 13: sign up and log in with email + password (Supabase Auth).
 // Passwords are hashed and stored by Supabase; we never see or save them.
@@ -111,77 +112,81 @@ function SignIn({ navigate }) {
   // Already signed in
   if (user) {
     return (
-      <div className="page">
-        <h1>Signed In</h1>
-        <p>You are signed in as <strong>{profile?.full_name || user.email}</strong>.</p>
-        <div className="container">
-          <button onClick={() => navigate(isStaff ? 'admin_dashboard' : 'my_profile')}>
-            Continue
-          </button>{' '}
-          <button onClick={signOut}>Sign Out</button>{' '}
-          <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+      <SiteLayout navigate={navigate}>
+        <div className="page">
+          <h1>Signed In</h1>
+          <p>You are signed in as <strong>{profile?.full_name || user.email}</strong>.</p>
+          <div className="container">
+            <button onClick={() => navigate(isStaff ? 'admin_dashboard' : 'my_profile')}>
+              Continue
+            </button>{' '}
+            <button onClick={signOut}>Sign Out</button>{' '}
+            <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+          </div>
         </div>
-      </div>
+      </SiteLayout>
     )
   }
 
   const signingUp = mode === 'sign_up'
 
   return (
-    <div className="page">
-      <h1>{signingUp ? 'Create Account' : 'Sign In'}</h1>
+    <SiteLayout navigate={navigate}>
+      <div className="page">
+        <h1>{signingUp ? 'Create Account' : 'Sign In'}</h1>
 
-      <form onSubmit={signingUp ? handleSignUp : handleSignIn} style={{ maxWidth: '360px' }}>
-        {signingUp && (
-          <>
-            <label htmlFor="full-name">Full name</label><br />
-            <input id="full-name" type="text" autoComplete="name" style={{ width: '100%' }}
-              value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            <br /><br />
+        <form onSubmit={signingUp ? handleSignUp : handleSignIn} style={{ maxWidth: '360px' }}>
+          {signingUp && (
+            <>
+              <label htmlFor="full-name">Full name</label><br />
+              <input id="full-name" type="text" autoComplete="name" style={{ width: '100%' }}
+                value={fullName} onChange={(e) => setFullName(e.target.value)} />
+              <br /><br />
 
-            <label htmlFor="phone">Phone (optional)</label><br />
-            <input id="phone" type="tel" autoComplete="tel" style={{ width: '100%' }}
-              value={phone} onChange={(e) => setPhone(e.target.value)} />
-            <br /><br />
-          </>
-        )}
+              <label htmlFor="phone">Phone (optional)</label><br />
+              <input id="phone" type="tel" autoComplete="tel" style={{ width: '100%' }}
+                value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <br /><br />
+            </>
+          )}
 
-        <label htmlFor="email">Email</label><br />
-        <input id="email" type="email" autoComplete="email" style={{ width: '100%' }}
-          value={email} onChange={(e) => setEmail(e.target.value)} />
-        <br /><br />
+          <label htmlFor="email">Email</label><br />
+          <input id="email" type="email" autoComplete="email" style={{ width: '100%' }}
+            value={email} onChange={(e) => setEmail(e.target.value)} />
+          <br /><br />
 
-        <label htmlFor="password">Password</label><br />
-        <input id="password" type="password" style={{ width: '100%' }}
-          autoComplete={signingUp ? 'new-password' : 'current-password'}
-          value={password} onChange={(e) => setPassword(e.target.value)} />
-        <br /><br />
+          <label htmlFor="password">Password</label><br />
+          <input id="password" type="password" style={{ width: '100%' }}
+            autoComplete={signingUp ? 'new-password' : 'current-password'}
+            value={password} onChange={(e) => setPassword(e.target.value)} />
+          <br /><br />
 
-        {signingUp && (
-          <>
-            <label htmlFor="confirm-password">Confirm password</label><br />
-            <input id="confirm-password" type="password" autoComplete="new-password" style={{ width: '100%' }}
-              value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-            <br /><br />
-          </>
-        )}
+          {signingUp && (
+            <>
+              <label htmlFor="confirm-password">Confirm password</label><br />
+              <input id="confirm-password" type="password" autoComplete="new-password" style={{ width: '100%' }}
+                value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+              <br /><br />
+            </>
+          )}
 
-        {message && <p role="alert">{message}</p>}
+          {message && <p role="alert">{message}</p>}
 
-        <button type="submit" disabled={busy}>
-          {busy ? 'Please wait...' : signingUp ? 'Create Account' : 'Sign In'}
-        </button>
-      </form>
+          <button type="submit" disabled={busy}>
+            {busy ? 'Please wait...' : signingUp ? 'Create Account' : 'Sign In'}
+          </button>
+        </form>
 
-      <p>
-        {signingUp ? 'Already have an account? ' : 'New here? '}
-        <button onClick={() => switchMode(signingUp ? 'sign_in' : 'sign_up')}>
-          {signingUp ? 'Sign in instead' : 'Create an account'}
-        </button>
-      </p>
+        <p>
+          {signingUp ? 'Already have an account? ' : 'New here? '}
+          <button onClick={() => switchMode(signingUp ? 'sign_in' : 'sign_up')}>
+            {signingUp ? 'Sign in instead' : 'Create an account'}
+          </button>
+        </p>
 
-      <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
-    </div>
+        <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>
+      </div>
+    </SiteLayout>
   )
 }
 

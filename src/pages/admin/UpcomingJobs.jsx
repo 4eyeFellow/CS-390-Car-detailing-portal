@@ -3,7 +3,6 @@ import { supabase } from '../../lib/supabaseClient'
 import { formatDateTime } from '../../lib/format'
 import { formatDuration } from '../../lib/jobTime'
 import { getDriveBetween } from '../../lib/travelTime'
-import '../../components/SiteLayout.css' // clean design for this section only
 
 // "2026-12-01" for a time in Evansville, to tell if two jobs are on the same day
 function evansvilleDay(value) {
@@ -53,7 +52,7 @@ function UpcomingJobs() {
   }, [])
 
   return (
-    <section className="styled card">
+    <section>
       <h2>Upcoming Jobs</h2>
       {loading && <p className="muted">Loading...</p>}
       {error && <p role="alert">{error}</p>}
