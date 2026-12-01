@@ -15,14 +15,12 @@ In sprint 1 we attempted to complete user stories 1, 2, 13, and 14 as listed abo
 # CODE TO DOS
 
 EVERYONE <br>
-- STYLE ALL YOUR PAGES BASED ON INITIAL PAGE DESIGN BY LILY<br>
 - TASK DECOMPOSITION - Break down the Sprint Backlog in Sprint Tasks <br>
 
 Lily <br>
-- User story 5 & 7 - packages from client and owner side <br>
-- Set Up  Navigations <br>
-- Combine Project Files <br>
-- Style (One person is "Designer" will style their page-everyone else is repsonisble for styling their own)<br>
+- User story 5 & 7 - packages from client and owner side, included related database updates such as img storing <br>
+- Improved Navigations <br>
+- Attempted to combine Project Files (error...) <br>
 
 Finch <br>
 - User Story 1 & 13 - fix errors & the initial collection of details vs autofill, add address<br>
@@ -30,6 +28,7 @@ Finch <br>
 
 Jakub <br>
 - User Story 3, 4, & 6 - Scheduling things, after Zeke <br>
+- Completed Styling
 
 Zeke <br>
 - Subset of User Story 6 - Owner should be able to set the times he is available to work from his dashboard<br>
@@ -39,7 +38,7 @@ Zeke <br>
 |Item|Details|
 | ------------- | ------------- |
 |Testing Framework|Vitest|
-|Test File Location(s)|tests/app.test.jsx, tests/owner-dashboard.test.jsx, src/lib/jobTime.test.js, src/lib/travelTime.test.js, src/lib/timeSlots.test.js|
+|Test File Location(s)|tests folder, plus src/lib/jobTime.test.js, src/lib/travelTime.test.js, src/lib/timeSlots.test.js|
 Command to Run Tests| npx vitest run|
 
 # Unit Test Cases
@@ -71,6 +70,14 @@ Command to Run Tests| npx vitest run|
 |Zeke|emails-calendar.test.jsx: Log labels|Recent emails and calendar updates|Readable labels, retries counted|Pass|
 |Zeke|emails-calendar.test.jsx: Log failures|A failed item|Warning at top plus the error text|Pass|
 |Zeke|emails-calendar.test.jsx: Log empty|No activity yet|"Nothing sent yet."|Pass|
+|Lily|packages.test.jsx: Package selection|Selecting a second package|First package deselected|Pass|
+|Lily|packages.test.jsx: Add-on selection|Selecting and deselecting multiple add-ons|Multiple add-ons can be selected and removed|Pass|
+|Lily|packages.test.jsx: Missing package|Continuing without selecting a package|Error shown, cannot continue|Pass|
+|Lily|packages.test.jsx: Save selections|Continuing with selected services|Selections saved, next page opens|Pass|
+|Lily|packages.test.jsx: Add package|Owner creates a new package|Package saved and displayed|Pass|
+|Lily|packages.test.jsx: Edit add-on|Owner changes add-on price|Updated price saved and displayed|Pass|
+|Lily|packages.test.jsx: Remove package|Owner removes an existing package|Package marked inactive and hidden|Pass|
+|Lily|packages.test.jsx: Employee access|Employee opens admin dashboard|Service management section hidden|Pass|
 |Jakub|jobTime.test.js: Package only|Job time with no add-ons|Package time (180 min)|Pass|
 |Jakub|jobTime.test.js: Package + add-ons|Every chosen add-on is added to the job time|210 min, then 255 min|Pass|
 |Jakub|jobTime.test.js: No package|Job time before a package is chosen|0|Pass|
@@ -118,6 +125,14 @@ Command to Run Tests| npx vitest run|
 |Failure Explanation||
 - Testing was run with an example test from the original app.text.jsx file which was not included in tests written for client details, so it states 8 tests passed<br>
 
+## Lily
+|Item|Details|
+| -- | ----- |
+|Total Tests Run|8 run|
+|Tests Passed|8 passed|
+|Tests Failed|0 failed|
+|Test Execution Evidence|![Vitest results: 8 passed](images/lily-test-evidence.png)|
+|Failure Explanation|| none
 
 ## Jakub
 |Item|Details|
