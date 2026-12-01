@@ -105,7 +105,7 @@ Developer/Project Owner</br>
 </br>
 Contribution: 25%</br>
 
-J</br>
+Jakub Nowicki</br>
 Developer</br>
-</br>
+User Stories 3, 4 and 6: showed how long the job takes, the drive time to the client, and only the times that fit, added upcoming jobs with drive times for the owner, made the back button work, same design across all pages, 25 unit tests</br>
 Contribution: 25%</br>
