@@ -38,7 +38,7 @@ Zeke <br>
 |Item|Details|
 | ------------- | ------------- |
 |Testing Framework|Vitest|
-|Test File Location(s)|tests/app.test.jsx, tests/owner-dashboard.test.jsx|
+|Test File Location(s)|tests folder holds all testing files|
 Command to Run Tests| npx vitest run|
 
 # Unit Test Cases
