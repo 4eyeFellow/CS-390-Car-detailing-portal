@@ -90,3 +90,22 @@ User Story 2, issues #45 and #46, started issue #47</br>
 Contribution: 25%</br>
 
 # **Milestone 5: Sprint 2 Planning & Execution**
+Finch Gerwe</br>
+Developer/SCRUM Master</br>
+Sprint 1 reflection, selection of user stories for Sprint 2, testing for user story 1, repository clean up, user story 1 and checking user story 13</br>
+Contribution: 25%</br>
+
+Z</br>
+Developer</br>
+</br>
+Contribution: 25%</br>
+
+L</br>
+Developer/Project Owner</br>
+</br>
+Contribution: 25%</br>
+
+J</br>
+Developer</br>
+</br>
+Contribution: 25%</br>
