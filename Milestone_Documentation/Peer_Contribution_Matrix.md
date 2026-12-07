@@ -95,8 +95,9 @@ Developer/SCRUM Master</br>
 Sprint 1 reflection, selection of user stories for Sprint 2, testing for user story 1, repository clean up, user story 1 and checking user story 13</br>
 Contribution: 25%</br>
 
-Z</br>
+Zeke Grant</br>
 Developer</br>
+Built the owner's work-hours and business settings, updated the database, and set up encrypted nightly backups through GitHub Actions (#14). Built automatic email confirmations and 24-hour reminders through Brevo, plus Google Calendar sync for bookings (#12, #13), and tested both end to end.
 </br>
 Contribution: 25%</br>
 
