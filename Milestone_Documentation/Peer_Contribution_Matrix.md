@@ -110,3 +110,28 @@ Jakub Nowicki</br>
 Developer</br>
 User Stories 3, 4 and 6: showed how long the job takes, the drive time to the client, and only the times that fit, added upcoming jobs with drive times for the owner, made the back button work, same design across all pages, 25 unit tests</br>
 Contribution: 25%</br>
+
+# **Milestone 6: Final Project Deliverable & Demo**
+Finch Gerwe</br>
+Developer/SCRUM Master</br>
+Double checked project board, added deployment link, polished and recorded team retrospective
+</br>
+Contribution: 25%</br>
+
+Z</br>
+Developer</br>
+Updated date picker, recorded demo video, reviewed code back end
+</br>
+Contribution: 25%</br>
+
+L</br>
+Developer/Project Owner</br>
+Finalize readme, added code instructions
+</br>
+Contribution: 25%</br>
+
+J</br>
+Developer</br>
+Polished visuals
+</br>
+Contribution: 25%</br>
