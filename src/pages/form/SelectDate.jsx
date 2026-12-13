@@ -3,9 +3,10 @@ import { supabase } from '../../lib/supabaseClient'
 import { getBookingDraft, saveBookingDraft } from '../../lib/bookingDraft'
 import { getJobMinutes, formatDuration } from '../../lib/jobTime'
 import { getTravelTime } from '../../lib/travelTime'
-import { loadSchedule, findOpenSlots, formatSlotTime } from '../../lib/timeSlots'
+import { loadSchedule, loadBookingWindow, findOpenSlots } from '../../lib/timeSlots'
 import { useAuth } from '../../lib/useAuth'
 import SiteLayout from '../../components/SiteLayout'
+import DatePicker from '../../components/DatePicker'
 
 function SelectDate({ navigate }) {
   const { user } = useAuth()
@@ -27,14 +28,14 @@ function SelectDate({ navigate }) {
   // US 6 (#7): working hours + busy times, and the chosen slot
   const [schedule, setSchedule] = useState(null)
   const [scheduleError, setScheduleError] = useState('')
-  const [chosenDay, setChosenDay] = useState(null)
   const [startsAt, setStartsAt] = useState(draft.startsAt)
 
-  // Working hours and bookings can only be read when signed in
+  // Working hours and bookings can only be read when signed in.
+  // The owner sets how far ahead clients can book (Business Settings).
   useEffect(() => {
     if (!user) return
-    loadSchedule()
-      .then(setSchedule)
+    loadBookingWindow()
+      .then((daysAhead) => loadSchedule(daysAhead).then((loaded) => setSchedule({ ...loaded, daysAhead })))
       .catch(() => setScheduleError('Available times could not be loaded. Please refresh the page.'))
   }, [user])
 
@@ -61,11 +62,7 @@ function SelectDate({ navigate }) {
 
   // Slots are worked out again every time the job or travel time changes
   const canShowSlots = schedule && selectedPackage && travelMinutes !== null
-  const openDays = canShowSlots ? findOpenSlots(schedule, jobMinutes, travelMinutes) : []
-  // The day the client clicked, else the day of their saved time (when coming back to this page), else the first day
-  const shownDay = openDays.find((d) => d.date === chosenDay)
-    ?? openDays.find((d) => d.slots.some((s) => s.toISOString() === startsAt))
-    ?? openDays[0]
+  const openDays = canShowSlots ? findOpenSlots(schedule, jobMinutes, travelMinutes, schedule.daysAhead) : []
   // Forget the chosen time if it no longer fits (for example a bigger package was picked)
   const slotStillOpen = openDays.some((d) => d.slots.some((s) => s.toISOString() === startsAt))
   const chosenSlot = slotStillOpen ? startsAt : null
@@ -179,37 +176,15 @@ function SelectDate({ navigate }) {
         ) : !canShowSlots ? (
           <p>Choose a package and calculate the travel time to see available times.</p>
         ) : openDays.length === 0 ? (
-          <p>Sorry, there are no open times in the next two weeks for this job.</p>
+          <p>Sorry, there are no open times in the next {schedule.daysAhead} days for this job. Please call us and we'll fit you in.</p>
         ) : (
-          <>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-              {openDays.map((d) => (
-                <button
-                  key={d.date}
-                  onClick={() => setChosenDay(d.date)}
-                  className={d === shownDay ? 'selected' : undefined}
-                >
-                  {d.date}
-                </button>
-              ))}
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '15px' }}>
-              {shownDay.slots.map((slot) => {
-                const value = slot.toISOString()
-                return (
-                  <label key={value} style={{ cursor: 'pointer' }}>
-                    <input
-                      type="radio"
-                      name="time-slot"
-                      checked={chosenSlot === value}
-                      onChange={() => { setStartsAt(value); setError('') }}
-                    />
-                    {' '}{formatSlotTime(slot)}
-                  </label>
-                )
-              })}
-            </div>
-          </>
+          <DatePicker
+            openDays={openDays}
+            chosenSlot={chosenSlot}
+            onPickSlot={(value) => { setStartsAt(value); setError('') }}
+            daysAhead={schedule.daysAhead}
+            jobMinutes={jobMinutes}
+          />
         )}
 
         {error && <p role="alert">{error}</p>}

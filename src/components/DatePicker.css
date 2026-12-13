@@ -1,0 +1,253 @@
+/* Calendar date picker for the booking form (DatePicker.jsx).
+   Colors come from the variables in SiteLayout.css. */
+
+.date-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  margin-top: 0.5em;
+}
+
+.date-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6em;
+}
+
+.date-picker-heading {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.05em;
+}
+
+/* Month arrows */
+.date-picker .date-picker-arrow {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+.date-picker .date-picker-arrow:disabled {
+  opacity: 0.3;
+}
+
+.date-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 44px);
+  gap: 6px;
+}
+
+.date-picker-weekday {
+  text-align: center;
+  font-size: 0.8em;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+
+/* Day cells. .date-picker in front so these win over the site's normal button style */
+.date-picker .date-picker-day {
+  position: relative;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: white;
+  color: var(--text);
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.date-picker .date-picker-day:not(:disabled):hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* No open times that day */
+.date-picker .date-picker-day.closed {
+  background-color: var(--soft);
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* Before today or past the booking window */
+.date-picker .date-picker-day.outside {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--line);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.date-picker .date-picker-day.picked {
+  border-color: var(--text);
+  background-color: var(--text);
+  color: white;
+}
+
+.date-picker-number {
+  line-height: 1;
+}
+
+/* Today gets an underline so clients can find it */
+.date-picker .date-picker-day.today .date-picker-number {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Small dot under days that have open times */
+.date-picker-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.date-picker-day.picked .date-picker-dot {
+  background-color: white;
+}
+
+/* The day of the time the client already picked */
+.date-picker .date-picker-day.has-chosen:not(.picked) {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+/* Key under the calendar */
+.date-picker-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0.8em 0 0.3em;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.date-picker-legend .date-picker-dot {
+  position: static;
+}
+
+.date-picker-legend-closed {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background-color: var(--soft);
+}
+
+/* Times for the picked day */
+.date-picker-times {
+  flex: 1 1 260px;
+  min-width: 240px;
+  animation: date-picker-fade 0.2s ease-out;
+}
+
+.date-picker-times h3 {
+  margin: 0 0 0.2em;
+}
+
+.date-picker-note {
+  margin: 0 0 0.9em;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+/* "Your appointment: ..." line under the picker */
+.date-picker-summary {
+  flex: 1 1 100%;
+  padding: 0.8em 1em;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background-color: var(--soft);
+}
+
+.date-picker-group {
+  margin-bottom: 1em;
+}
+
+.date-picker-group-label {
+  margin: 0 0 0.4em;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.date-picker-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date-picker .date-picker-slot {
+  min-width: 92px;
+  padding: 0.5em 0.9em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: white;
+  color: var(--text);
+}
+
+.date-picker .date-picker-slot:hover {
+  border-color: var(--accent);
+}
+
+.date-picker .date-picker-slot.chosen {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: white;
+}
+
+@keyframes date-picker-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Phones: cells shrink to fit the screen */
+@media (max-width: 420px) {
+  .date-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6em;
+}
+
+.date-picker-heading {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.05em;
+}
+
+/* Month arrows */
+.date-picker .date-picker-arrow {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.3em;
+  line-height: 1;
+}
+
+.date-picker .date-picker-arrow:disabled {
+  opacity: 0.3;
+}
+
+.date-picker-grid {
+    grid-template-columns: repeat(7, 1fr);
+    width: 100%;
+  }
+}
