@@ -107,4 +107,5 @@ Test results, including the number of passed and failed tests, are simply displa
 car-detailing-portal.netlify.app
 
 # Video
-
+## Demo
+[Watch the demo video (5 min)](https://youtu.be/ugHzoG3XPIA?si=7MBCGJlHg2sYfCvW)
