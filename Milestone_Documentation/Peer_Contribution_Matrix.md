@@ -101,9 +101,9 @@ Built the owner's work-hours and business settings, updated the database, and se
 </br>
 Contribution: 25%</br>
 
-L</br>
+Lily K McConnell</br>
 Developer/Project Owner</br>
-</br>
+</br>User story 5 & 7 - packages from client and owner side, included related database updates such as img storing, Improved Navigations, Attempted to combine Project Files (error...) <br>
 Contribution: 25%</br>
 
 Jakub Nowicki</br>
@@ -124,9 +124,9 @@ Updated date picker, recorded demo video, reviewed code back end
 </br>
 Contribution: 25%</br>
 
-L</br>
+Lily K McConnell</br>
 Developer/Project Owner</br>
-Finalize readme, added code instructions
+Set up the slide show template, Finalized the readme, Added code instructions
 </br>
 Contribution: 25%</br>
 
