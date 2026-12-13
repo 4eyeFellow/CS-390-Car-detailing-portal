@@ -10,7 +10,11 @@ const places = {
   'newburgh': { lat: '37.94', lon: '-87.41' },
   'chicago': { lat: '41.88', lon: '-87.63' },
   'island': { lat: '0', lon: '0' },
-  'retry street': { lat: '37.98', lon: '-87.55' }
+  'retry street': { lat: '37.98', lon: '-87.55' },
+  // Two towns have this street: the one near Evansville has to win
+  '1 frederick street': { lat: '37.976', lon: '-87.53', address: {
+    road: 'Frederick Street', city: 'Evansville', state: 'Indiana', 'ISO3166-2-lvl4': 'US-IN', postcode: '47714'
+  } }
 }
 
 // Fake drive times in seconds, picked by the destination longitude
@@ -24,6 +28,9 @@ function fakeFetch(url) {
   if (url.includes('nominatim')) {
     if (addressServiceDown) return Promise.resolve({ ok: false })
     const address = decodeURIComponent(url.split('q=')[1])
+    const nearbyOnly = url.includes('bounded=1')
+    if (address === 'chicago' && nearbyOnly) return json([])
+    if (address === '1 frederick street' && !nearbyOnly) return json([{ lat: '40.21', lon: '-77.01' }]) // Pennsylvania
     return json(places[address] ? [places[address]] : [])
   }
 
@@ -52,7 +59,13 @@ describe('getTravelTime', () => {
 
   it('returns the drive time in whole minutes, rounded up', async () => {
     // 330 seconds = 5.5 minutes -> 6
-    expect(await getTravelTime('ue campus')).toEqual({ minutes: 6 })
+    expect(await getTravelTime('ue campus')).toEqual({ minutes: 6, address: 'ue campus' })
+  })
+
+  it('picks the street near Evansville when no city is given, and adds the city', async () => {
+    expect(await getTravelTime('1 frederick street')).toEqual({
+      minutes: 6, address: '1 frederick street, Evansville, IN 47714'
+    })
   })
 
   it('looks up the same address only once', async () => {
@@ -78,11 +91,11 @@ describe('getTravelTime', () => {
   it('asks to try again when the map service is down, and works on the next try', async () => {
     addressServiceDown = true
     expect(await getTravelTime('retry street')).toEqual({
-      error: 'Travel time could not be calculated right now. Please try again.'
+      error: 'We could not check that address right now. Please try again.'
     })
 
     addressServiceDown = false
-    expect(await getTravelTime('retry street')).toEqual({ minutes: 10 })
+    expect(await getTravelTime('retry street')).toEqual({ minutes: 10, address: 'retry street' })
   })
 })
 

@@ -11,31 +11,56 @@ export const BUSINESS_LOCATION = { lat: 37.9716, lng: -87.5711 }
 // Jobs farther than this drive are outside the service area
 export const MAX_TRAVEL_MINUTES = 60
 
+// Map area around Evansville, a bit bigger than an hour of driving
+export const SERVICE_AREA = { west: -88.6, south: 37.1, east: -86.5, north: 38.8 }
+
 // Nominatim allows about 1 lookup per second, so lookups wait their turn
 // and each address is only looked up once.
 const addressCache = new Map()
 let lastLookup = Promise.resolve()
 
-// Address -> { lat, lng }, or null if it can't be found
+// One search on Nominatim: the best match, or null. nearby = only inside SERVICE_AREA.
+function searchMap(address, nearby) {
+  const lookup = lastLookup.then(async () => {
+    const { west, south, east, north } = SERVICE_AREA
+    const area = nearby ? `&viewbox=${west},${north},${east},${south}&bounded=1` : ''
+    const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=us${area}&q=`
+      + encodeURIComponent(address)
+    const response = await fetch(url)
+    if (!response.ok) throw new Error('Address lookup failed')
+    const results = await response.json()
+    return results[0] ?? null
+  })
+  // Next lookup starts 1.1 seconds after this one, even if this one failed
+  lastLookup = lookup.catch(() => {}).then(() => new Promise((r) => setTimeout(r, 1100)))
+  return lookup
+}
+
+// Address -> { lat, lng, place }, or null if it can't be found.
+// Looks near Evansville first: many towns have a "1 South Frederick Street", and
+// without a city the map could pick the one in Pennsylvania.
 function findAddress(address) {
   const key = address.trim().toLowerCase()
   if (!addressCache.has(key)) {
-    const lookup = lastLookup.then(async () => {
-      const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='
-        + encodeURIComponent(address)
-      const response = await fetch(url)
-      if (!response.ok) throw new Error('Address lookup failed')
-      const results = await response.json()
-      if (results.length === 0) return null
-      return { lat: Number(results[0].lat), lng: Number(results[0].lon) }
-    })
-    // Next lookup starts 1.1 seconds after this one, even if this one failed
-    lastLookup = lookup.catch(() => {}).then(() => new Promise((r) => setTimeout(r, 1100)))
+    const lookup = searchMap(address, true)
+      .then((nearby) => nearby ?? searchMap(address, false))
+      .then((found) => found && { lat: Number(found.lat), lng: Number(found.lon), place: found.address })
     // Don't keep failed lookups, so they can be tried again
     lookup.catch(() => addressCache.delete(key))
     addressCache.set(key, lookup)
   }
   return addressCache.get(key)
+}
+
+// Adds the city when the client left it out, so the owner knows where to drive:
+// "1 South Frederick Street" -> "1 South Frederick Street, Evansville, IN 47714"
+function withCity(address, place) {
+  const city = place?.city ?? place?.town ?? place?.village
+  if (!city) return address.trim()
+  const withoutStreet = address.toLowerCase().replace((place.road ?? '').toLowerCase(), '')
+  if (withoutStreet.includes(city.toLowerCase())) return address.trim()
+  const state = place['ISO3166-2-lvl4']?.slice(3) ?? place.state ?? '' // "US-IN" -> "IN"
+  return `${address.trim()}, ${city}, ${state} ${place.postcode ?? ''}`.trim()
 }
 
 // Driving minutes between two { lat, lng } points, or null if there is no road route
@@ -49,7 +74,7 @@ async function getDriveMinutes(from, to) {
   return Math.ceil(result.routes[0].duration / 60)
 }
 
-// Returns { minutes } or { error } with a message to show the client
+// Returns { minutes, address } (address has the city added if it was missing) or { error } with a message to show the client
 export async function getTravelTime(address) {
   if (!address.trim()) {
     return { error: 'Please enter the address where the car will be.' }
@@ -66,9 +91,9 @@ export async function getTravelTime(address) {
       return { error: 'Sorry, that address is outside our service area.' }
     }
 
-    return { minutes }
+    return { minutes, address: withCity(address, location.place) }
   } catch {
-    return { error: 'Travel time could not be calculated right now. Please try again.' }
+    return { error: 'We could not check that address right now. Please try again.' }
   }
 }
 

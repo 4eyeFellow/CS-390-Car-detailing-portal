@@ -57,7 +57,17 @@ describe('findOpenSlots', () => {
   it('only shows days the owner works, for the next 14 days', () => {
     const days = findOpenSlots(emptySchedule, 60, 10)
     expect(days.map((d) => d.date)).toEqual([
-      'Mon, Nov 30', 'Sat, Dec 5', 'Mon, Dec 7', 'Sat, Dec 12', 'Mon, Dec 14'
+      'Mon, Nov 30', 'Sat, Dec 5', 'Mon, Dec 7', 'Sat, Dec 12'
+    ])
+  })
+
+  it('does not offer times the database would refuse as too far ahead', () => {
+    // It is 6:00 AM, so the 14 days end on Mon, Dec 14 at 6:00 AM, before work starts
+    expect(findOpenSlots(emptySchedule, 60, 10, 14).some((d) => d.date === 'Mon, Dec 14')).toBe(false)
+    // At 10:00 AM the first times of that day are inside the 14 days
+    vi.setSystemTime(new Date('2026-11-30T16:00:00Z'))
+    expect(timesOn(findOpenSlots(emptySchedule, 60, 10, 14), 'Mon, Dec 14')).toEqual([
+      '8:30 AM', '9:00 AM', '9:30 AM', '10:00 AM'
     ])
   })
 

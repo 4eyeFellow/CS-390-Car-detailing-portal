@@ -38,7 +38,11 @@ function BusinessSettings() {
 
   async function save(event) {
     event.preventDefault()
-    const buffer = Number(form.buffer_minutes)
+    if (!form.business_name.trim()) {
+      setMessage('Please enter the business name.')
+      return
+    }
+    const buffer = form.buffer_minutes === '' ? NaN : Number(form.buffer_minutes)
     if (!Number.isInteger(buffer) || buffer < 0 || buffer > 480) {
       setMessage('Buffer must be a whole number of minutes between 0 and 480.')
       return
@@ -68,44 +72,42 @@ function BusinessSettings() {
 
   if (!form) return <section><h2>Business Settings</h2><p>{message || 'Loading...'}</p></section>
 
-  const field = { width: '100%', maxWidth: '420px' }
-
   return (
     <section>
       <h2>Business Settings</h2>
       <form onSubmit={save}>
-        <label htmlFor="biz-name">Business name</label><br />
-        <input id="biz-name" type="text" style={field}
-          value={form.business_name} onChange={(e) => change('business_name', e.target.value)} />
-        <br /><br />
-
-        <label htmlFor="biz-phone">Phone shown to clients</label><br />
-        <input id="biz-phone" type="tel" style={field}
-          value={form.owner_phone} onChange={(e) => change('owner_phone', e.target.value)} />
-        <br /><br />
-
-        <label htmlFor="biz-email">Email for alerts (failed backups, emails, calendar)</label><br />
-        <input id="biz-email" type="email" style={field}
-          value={form.owner_email} onChange={(e) => change('owner_email', e.target.value)} />
-        <br /><br />
-
-        <label htmlFor="biz-buffer">Buffer between jobs (minutes)</label><br />
-        <input id="biz-buffer" type="number" min="0" max="480" step="15"
-          value={form.buffer_minutes} onChange={(e) => change('buffer_minutes', e.target.value)} />
-        <br /><br />
-
-        <label htmlFor="biz-window">How far ahead clients can book (days)</label><br />
-        <input id="biz-window" type="number" min="7" max="180" step="1"
-          value={form.booking_window_days} onChange={(e) => change('booking_window_days', e.target.value)} />
-        <br /><br />
-
-        <label htmlFor="biz-terms">Cancellation terms (shown on the booking summary and in emails)</label><br />
-        <textarea id="biz-terms" rows="4" style={field}
-          value={form.cancellation_terms} onChange={(e) => change('cancellation_terms', e.target.value)} />
-        <br /><br />
-
-        <button type="submit">Save Settings</button>
-        {message && <span role="status"> {message}</span>}
+        <div className="field">
+          <label htmlFor="biz-name">Business name</label>
+          <input id="biz-name" type="text"
+            value={form.business_name} onChange={(e) => change('business_name', e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="biz-phone">Phone shown to clients</label>
+          <input id="biz-phone" type="tel"
+            value={form.owner_phone} onChange={(e) => change('owner_phone', e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="biz-email">Email for alerts (failed backups, emails, calendar)</label>
+          <input id="biz-email" type="email"
+            value={form.owner_email} onChange={(e) => change('owner_email', e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="biz-buffer">Buffer between jobs (minutes)</label>
+          <input id="biz-buffer" type="number" min="0" max="480" step="15"
+            value={form.buffer_minutes} onChange={(e) => change('buffer_minutes', e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="biz-window">How far ahead clients can book (days)</label>
+          <input id="biz-window" type="number" min="7" max="180" step="1"
+            value={form.booking_window_days} onChange={(e) => change('booking_window_days', e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="biz-terms">Cancellation terms (shown on the booking summary and in emails)</label>
+          <textarea id="biz-terms" rows="4"
+            value={form.cancellation_terms} onChange={(e) => change('cancellation_terms', e.target.value)} />
+        </div>
+        <button type="submit" className="primary">Save Settings</button>
+        {message && <p role="status" className="notice">{message}</p>}
       </form>
     </section>
   )

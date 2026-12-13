@@ -1,134 +1,144 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../lib/useAuth'
-import SiteLayout from '../../components/SiteLayout'
+import { formatPhone } from '../../lib/format'
+import BookingPage from '../../components/BookingPage'
 
 // US 1: Update and store client information
 
-
-// Loads everything this page shows. The database only returns this client's rows.
-async function fetchMyData(userId) {
-  const [profileResult] = await Promise.all([
-    supabase.from('profiles').select('full_name, phone, email').eq('id', userId).single()
-    ])
-
-  if (profileResult.error) {
-    return { error: true }
-  }
-
-  return { profile: profileResult.data }
-}
-
 function GetClientDetails({ navigate }) {
-  const { user, refreshProfile, signOut } = useAuth()
+  const { user, refreshProfile } = useAuth()
 
   // Saved info form, filled in from the profile when the page loads
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [infoMessage, setInfoMessage] = useState('')
+  const [isError, setIsError] = useState(false)
   const [loadError, setLoadError] = useState('')
-  const [reloadKey, setReloadKey] = useState(0) // bump to reload the data
+  const [saving, setSaving] = useState(false)
+  const [emailToConfirm, setEmailToConfirm] = useState('') // new address waiting for the confirmation link
 
   useEffect(() => {
     let ignore = false
-    fetchMyData(user.id).then((result) => {
+    // The database only returns this client's row
+    supabase.from('profiles').select('full_name, phone, email').eq('id', user.id).single().then((result) => {
       if (ignore) return
       if (result.error) {
         setLoadError('Could not load your saved info. Please refresh the page.')
         return
       }
-      setFullName(result.profile.full_name ?? '')
-      setPhone(result.profile.phone ?? '')
-      setEmail(result.profile.email ?? '')
+      setFullName(result.data.full_name ?? '')
+      setPhone(formatPhone(result.data.phone ?? ''))
+      setEmail(result.data.email ?? '')
     })
     return () => { ignore = true }
-  }, [user.id, reloadKey])
+  }, [user.id])
 
-  async function saveInfo(event) {
-  event.preventDefault()
-  const newName = fullName.trim()
-  const newPhone = phone.trim()
-  const newEmail = email.trim()
-
-  if (!newName) {
-    setInfoMessage('Please enter your name.')
-    return
-  }
-  if (!newPhone) {
-    setInfoMessage('Please enter your phone number.')
-    return
-  }
-  if (!newEmail) {
-    setInfoMessage('Please enter your email address.')
-    return
-  }
-  
-  // 1. Name and phone go in the profiles table.
-  //    .select() returns the updated rows, so a silent RLS block shows up as an empty list.
-  const { data, error } = await supabase
-    .from('profiles')
-    .update({ full_name: newName, phone: newPhone })
-    .eq('id', user.id)
-    .select()
-
-  if (error || !data || data.length === 0) {
-    setInfoMessage('Could not save. Please try again.')
-    return
+  function showMessage(text, error = false) {
+    setInfoMessage(text)
+    setIsError(error)
   }
 
-  // 2. The email is the sign-in email, so it changes through Supabase Auth.
-  if (newEmail.toLowerCase() !== user.email.toLowerCase()) {
-    const { error: authError } = await supabase.auth.updateUser({ email: newEmail })
-    if (authError) {
-      setInfoMessage(`Could not change email: ${authError.message}`)
-      return
+  // Saves the form. Returns 'saved', 'check_email' (email was changed) or 'error'.
+  async function saveInfo() {
+    const newName = fullName.trim()
+    const newPhone = phone.trim()
+    const newEmail = email.trim()
+
+    if (!newName) {
+      showMessage('Please enter your name.', true)
+      return 'error'
     }
-    setInfoMessage('Saved! Check your email to confirm the new address.')
-  } else {
-    setInfoMessage('Saved!')
+    if (!newPhone) {
+      showMessage('Please enter your phone number.', true)
+      return 'error'
+    }
+    if (!newEmail) {
+      showMessage('Please enter your email address.', true)
+      return 'error'
+    }
+
+    // 1. Name and phone go in the profiles table.
+    //    .select() returns the updated rows, so a silent RLS block shows up as an empty list.
+    const { data, error } = await supabase
+      .from('profiles')
+      .update({ full_name: newName, phone: newPhone })
+      .eq('id', user.id)
+      .select()
+
+    if (error || !data || data.length === 0) {
+      showMessage('Could not save. Please try again.', true)
+      return 'error'
+    }
+    refreshProfile()
+
+    // 2. The email is the sign-in email, so it changes through Supabase Auth.
+    const emailChanged = newEmail.toLowerCase() !== (user.email ?? '').toLowerCase()
+    if (emailChanged && newEmail !== emailToConfirm) {
+      const { error: authError } = await supabase.auth.updateUser({ email: newEmail })
+      if (authError) {
+        showMessage(`Could not change email: ${authError.message}`, true)
+        return 'error'
+      }
+      setEmailToConfirm(newEmail)
+      showMessage('Saved! Check your email to confirm the new address.')
+      return 'check_email'
+    }
+
+    showMessage('Saved!')
+    return 'saved'
   }
 
-  refreshProfile()
-}
+  // Both buttons save. "Continue" also opens the next step.
+  async function handleSubmit(event) {
+    event.preventDefault()
+    const goOn = event.nativeEvent.submitter?.value === 'continue'
+    setSaving(true)
+    const result = await saveInfo()
+    setSaving(false)
+    // After an email change, stay here once so they can read the message
+    if (goOn && result === 'saved') navigate('form_getcardetails')
+  }
 
   return (
-    <SiteLayout navigate={navigate}>
-    <div className="page">
-      <div className="container">
-      <h1>Personal Information</h1>
-      <p>Signed in as {user.email}</p>
+    <BookingPage
+      navigate={navigate}
+      page="form_getclientdetails"
+      title="Your details"
+      intro="So we know who to ask for, and how to reach you on the day."
+      actions={
+        <>
+          <button type="button" onClick={() => navigate('navigate_to')}>Back to Home</button>
+          <button type="submit" form="client-details" value="continue" className="primary" disabled={saving}>
+            Continue
+          </button>
+        </>
+      }
+    >
       {loadError && <p role="alert">{loadError}</p>}
-      </div>
 
-      <form onSubmit={saveInfo} style={{ maxWidth: '360px' }}>
-        <div className="container">
-        <label htmlFor="profile-name">Full name</label><br />
-        <input id="profile-name" type="text" style={{ width: '100%' }}
-          value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
-        <br /><br />
-        <label htmlFor="profile-phone">Phone (xxx-xxx-xxxx)</label><br />
-        <input id="profile-phone" type="tel" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" style={{ width: '100%' }}
-          value={phone} onChange={(e) => { setPhone(e.target.value); setInfoMessage('') }} />
-        <br /><br />
-        <label htmlFor="profile-email">Email Address</label><br />
-        <input id="profile-email" type="email" style={{ width: '100%' }}
-          value={email} onChange={(e) => { setEmail(e.target.value); setInfoMessage('') }} />
-        <br /><br />
+      <form id="client-details" className="panel" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="profile-name">Full name</label>
+          <input id="profile-name" type="text" autoComplete="name"
+            value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
         </div>
-        <div className="container">
-        <button type="submit">Save</button>
-        {infoMessage && <span role="status"> {infoMessage}</span>}
+        <div className="field">
+          <label htmlFor="profile-phone">Phone (xxx-xxx-xxxx)</label>
+          <input id="profile-phone" type="tel" autoComplete="tel"
+            pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" title="10 digits, like 812-555-0101"
+            value={phone} onChange={(e) => { setPhone(formatPhone(e.target.value)); setInfoMessage('') }} />
         </div>
-        
+        <div className="field">
+          <label htmlFor="profile-email">Email Address</label>
+          <input id="profile-email" type="email" autoComplete="email"
+            value={email} onChange={(e) => { setEmail(e.target.value); setInfoMessage('') }} />
+        </div>
+        <button type="submit" value="save" disabled={saving}>Save</button>
+        {infoMessage && <p role="status" className={isError ? 'notice error' : 'notice'}>{infoMessage}</p>}
       </form>
-
-      <div className="container">
-        <button onClick={() => navigate('navigate_to')}>Back to Navigation</button>{' '}
-        <button className="primary" onClick={() => navigate('form_getcardetails')}>Continue</button>
-      </div>
-    </div>
-    </SiteLayout>
+    </BookingPage>
   )
 }
 

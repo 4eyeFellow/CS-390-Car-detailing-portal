@@ -57,14 +57,16 @@ function addMonths(monthKey, step) {
   return new Date(Date.UTC(year, month - 1 + step, 1)).toISOString().slice(0, 7)
 }
 
-// The days of one month, with empty cells before the 1st so it starts on the right weekday
-function monthCells(monthKey) {
+// The weeks of one month, with empty cells before the 1st so it starts on the right weekday
+function monthWeeks(monthKey) {
   const first = keyToDate(`${monthKey}-01`)
   const cells = Array.from({ length: first.getUTCDay() }, (_, i) => ({ key: `blank-${i}`, blank: true }))
   for (let d = first; d.toISOString().slice(0, 7) === monthKey; d = new Date(d.getTime() + DAY)) {
     cells.push({ key: d.toISOString().slice(0, 10), dayNumber: d.getUTCDate() })
   }
-  return cells
+  const weeks = []
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
+  return weeks
 }
 
 function DatePicker({ openDays, chosenSlot, onPickSlot, daysAhead = 14, jobMinutes }) {
@@ -147,37 +149,43 @@ function DatePicker({ openDays, chosenSlot, onPickSlot, daysAhead = 14, jobMinut
         </div>
 
         <div className="date-picker-grid" role="grid" aria-label={`Choose a day in ${monthTitle(month)}`}>
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="date-picker-weekday" role="columnheader">{w}</div>
+          <div role="row" className="date-picker-row">
+            {WEEKDAYS.map((w) => (
+              <div key={w} className="date-picker-weekday" role="columnheader">{w}</div>
+            ))}
+          </div>
+          {monthWeeks(month).map((week) => (
+            <div key={week[0].key} role="row" className="date-picker-row">
+              {week.map((cell) => {
+                if (cell.blank) return <div key={cell.key} aria-hidden="true" />
+
+                const open = daysByKey.get(cell.key)
+                const inWindow = cell.key >= todayKey && cell.key <= lastKey
+                let className = 'date-picker-day'
+                if (!inWindow) className += ' outside'
+                else if (!open) className += ' closed'
+                if (cell.key === shownKey) className += ' picked'
+                if (cell.key === chosenKey) className += ' has-chosen'
+                if (cell.key === todayKey) className += ' today'
+
+                return (
+                  <button
+                    key={cell.key}
+                    type="button"
+                    role="gridcell"
+                    className={className}
+                    disabled={!open}
+                    aria-selected={cell.key === shownKey}
+                    aria-label={open ? `${open.date}, ${open.slots.length} open times` : undefined}
+                    onClick={() => setPickedDay(cell.key)}
+                  >
+                    <span className="date-picker-number">{cell.dayNumber}</span>
+                    {open && <span className="date-picker-dot" aria-hidden="true" />}
+                  </button>
+                )
+              })}
+            </div>
           ))}
-          {monthCells(month).map((cell) => {
-            if (cell.blank) return <div key={cell.key} aria-hidden="true" />
-
-            const open = daysByKey.get(cell.key)
-            const inWindow = cell.key >= todayKey && cell.key <= lastKey
-            let className = 'date-picker-day'
-            if (!inWindow) className += ' outside'
-            else if (!open) className += ' closed'
-            if (cell.key === shownKey) className += ' picked'
-            if (cell.key === chosenKey) className += ' has-chosen'
-            if (cell.key === todayKey) className += ' today'
-
-            return (
-              <button
-                key={cell.key}
-                type="button"
-                role="gridcell"
-                className={className}
-                disabled={!open}
-                aria-selected={cell.key === shownKey}
-                aria-label={open ? `${open.date}, ${open.slots.length} open times` : undefined}
-                onClick={() => setPickedDay(cell.key)}
-              >
-                <span className="date-picker-number">{cell.dayNumber}</span>
-                {open && <span className="date-picker-dot" aria-hidden="true" />}
-              </button>
-            )
-          })}
         </div>
 
         <p className="date-picker-legend">

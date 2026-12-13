@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
 import { AuthContext } from './authContext'
+import { clearBookingDraft } from './bookingDraft'
 
 // Keeps track of who is logged in and loads their profile (role, name, phone).
 // Wraps the whole app in main.jsx, so every page can call useAuth().
@@ -9,7 +10,10 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const currentUserId = useRef(null) // to ignore a profile that arrives after signing out
+
   const loadProfile = useCallback(async (user) => {
+    currentUserId.current = user?.id ?? null
     if (!user) {
       setProfile(null)
       return
@@ -20,8 +24,10 @@ export function AuthProvider({ children }) {
       .eq('id', user.id)
       .single()
     if (error) console.error('Could not load profile:', error.message)
-    // If it fails, treat them as a signed-in user with no special role
-    setProfile(data ?? { id: user.id, role: null })
+    if (currentUserId.current !== user.id) return
+    // If it fails, keep the profile we already have. Without one, treat them as a
+    // signed-in user with no special role.
+    setProfile((old) => data ?? (old?.id === user.id ? old : { id: user.id, role: null }))
   }, [])
 
   useEffect(() => {
@@ -32,12 +38,16 @@ export function AuthProvider({ children }) {
       if (!active) return
       setSession(data.session)
       await loadProfile(data.session?.user)
+    }).catch((error) => {
+      console.error('Could not restore the login:', error.message)
+    }).finally(() => {
       if (active) setLoading(false)
     })
 
     // Update whenever someone signs in or out.
     // setTimeout: Supabase recommends not calling the database inside this callback directly.
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (event === 'SIGNED_OUT') clearBookingDraft()
       setSession(newSession)
       setTimeout(() => loadProfile(newSession?.user), 0)
     })

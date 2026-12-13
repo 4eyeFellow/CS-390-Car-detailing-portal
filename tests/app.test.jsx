@@ -6,7 +6,6 @@ Uses Vitest — the JavaScript testing framework
 Run tests with:   npx vitest run
 */
 
-import React from 'react';
 import { test, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';

@@ -12,6 +12,8 @@
 | `npm run dev` | Start the website |
 | `Control + c` | Stop the website |
 | `npm run build` | Test production build |
+| `npm test` | Run all tests |
+| `npm run lint` | Check the code for mistakes |
 | `git pull` | Get latest GitHub changes |
 | `git status` | Check changed files |
 
@@ -63,18 +65,22 @@ Local: http://localhost:5173/
 # IMPORTANT FILES
 
 **GLOBAL STYLES:** `src/index.css`
-- Shared styling for text, buttons, containers, etc.
-- Currently contains very basic placeholder styles.
-- Changing this will affect any page using the styles, which is great for consistent styling,
-- HOWEVER, if you need styling specific to your page (like positioning a container), keep those adjustments in your page's file rather than changing the global styles!
+- The colors and fonts of the whole site, as variables (`--green`, `--accent`, `--font`, ...). Use these instead of typing colors in your page.
+
+**SITE DESIGN:** `src/components/SiteLayout.css`
+- Text, buttons, inputs, tables, messages and boxes for every page.
+- Useful classes: `primary` (main button), `panel` (white box), `field` (label + input), `actions` (row of buttons), `notice` (good news), `rows` (list with lines).
+- If you need styling for one page only, make a CSS file next to that page instead.
+
+**BOOKING LAYOUT:** `src/components/BookingPage.jsx` and `JobTicket.jsx`
+- The steps at the top, the buttons at the bottom, and the green summary ticket on every booking step.
 
 **PAGE NAVIGATION:** `src/App.jsx`
 - Connects all pages and controls navigation.
 - New pages must be imported and added here.
 
 **NAVIGATION HOMEPAGE:** `src/pages/NavigateTo.jsx`
-- Temporary starting page with buttons to every other page.
-- Used to test and view individual pages.
+- The home page: photo, prices, how it works, work hours.
 
 **MAIN PAGES:** `src/pages/`
 - `SignIn.jsx`
@@ -91,7 +97,6 @@ Local: http://localhost:5173/
 
 **OTHER FILES:**
 - `src/main.jsx` — Starts the React application.
-- `src/App.css` — Currently unused.
 - `public/` — Static assets, such as images.
 - `package.json` — Project dependencies and commands.
 
@@ -99,19 +104,9 @@ Local: http://localhost:5173/
 
 ## 4. CURRENT PROJECT SETUP
 
-The website currently has:
-
-- A functioning React/Vite setup.
-- A temporary navigation homepage.
-- Individual placeholder pages for each major feature.
-- Shared basic CSS styling (white background, black text).
-- Buttons to navigate between pages.
-
-**The pages are placeholders, not finished features.**
-
-For now, navigation is handled through `App.jsx` rather than actual URLs. Refreshing returns to the navigation homepage.
-
-The purpose of this setup is to give everyone a working starting point to build on.
+- Clients can create an account, book a detail in five steps, and see or cancel their appointments.
+- The owner and employees have a dashboard with jobs, clients, services, hours and settings.
+- Navigation is handled in `App.jsx`. The page name is in the address bar (like `#my_profile`), so refresh and the back button work.
 
 ---
 

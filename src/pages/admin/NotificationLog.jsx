@@ -41,7 +41,6 @@ function NotificationLog() {
     return () => { ignore = true }
   }, [])
 
-  const cell = { textAlign: 'left', verticalAlign: 'top' } // lines and spacing come from SiteLayout.css
   const failedCount = jobs?.filter((j) => j.status === 'failed').length ?? 0
 
   return (
@@ -53,26 +52,26 @@ function NotificationLog() {
       )}
       {jobs && jobs.length === 0 && <p>Nothing sent yet.</p>}
       {jobs && jobs.length > 0 && (
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'collapse' }}>
+        <div className="table-scroll">
+          <table>
             <thead>
               <tr>
-                <th style={cell}>What</th>
-                <th style={cell}>Status</th>
-                <th style={cell}>When</th>
-                <th style={cell}>Details</th>
+                <th>What</th>
+                <th>Status</th>
+                <th>When</th>
+                <th>Details</th>
               </tr>
             </thead>
             <tbody>
               {jobs.map((job) => (
                 <tr key={job.id}>
-                  <td style={cell}>{KIND_LABELS[job.kind] ?? job.kind}</td>
-                  <td style={cell}>
+                  <td>{KIND_LABELS[job.kind] ?? job.kind}</td>
+                  <td>
                     {STATUS_LABELS[job.status] ?? job.status}
                     {job.attempts > 1 && ` (${job.attempts} tries)`}
                   </td>
-                  <td style={cell}>{formatDateTime(job.updated_at)}</td>
-                  <td style={cell}>{job.last_error || '-'}</td>
+                  <td>{formatDateTime(job.updated_at)}</td>
+                  <td>{job.last_error || '-'}</td>
                 </tr>
               ))}
             </tbody>
