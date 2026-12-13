@@ -94,6 +94,7 @@ test('Time off: an end before the start shows an error', async () => {
 const savedSettings = {
   business_name: 'Evansville Mobile Car Detailing', owner_phone: '812-555-0199', owner_email: null,
   cancellation_terms: 'Cancel more than 7 days out online.', buffer_minutes: 120,
+  booking_window_days: 60,
 }
 
 test('Business settings: saved values load into the form', async () => {
@@ -120,6 +121,17 @@ test('Business settings: empty cancellation terms are rejected', async () => {
   fireEvent.change(await screen.findByLabelText(/Cancellation terms/), { target: { value: '   ' } })
   fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }))
   expect(await screen.findByRole('status')).toHaveTextContent('Please enter your cancellation terms.')
+  expect(fake.updates).toHaveLength(0)
+})
+
+test('Business settings: a booking window over 180 days is rejected', async () => {
+  fake.tables.business_settings = { data: savedSettings, error: null }
+  render(<BusinessSettings />)
+  const windowDays = await screen.findByLabelText('How far ahead clients can book (days)')
+  expect(windowDays).toHaveValue(60)
+  fireEvent.change(windowDays, { target: { value: '365' } })
+  fireEvent.submit(windowDays.closest('form'))
+  expect(await screen.findByRole('status')).toHaveTextContent('Booking window must be a whole number of days between 7 and 180.')
   expect(fake.updates).toHaveLength(0)
 })
 

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 
 // Owner-editable business info. Used by the booking summary, emails and calendar:
-// phone (shown in emails), cancellation terms, and the buffer between jobs.
+// phone (shown in emails), cancellation terms, the buffer between jobs,
+// and how far ahead clients can book.
 
 function BusinessSettings() {
   const [form, setForm] = useState(null) // null while loading
@@ -11,7 +12,7 @@ function BusinessSettings() {
   useEffect(() => {
     let ignore = false
     supabase.from('business_settings')
-      .select('business_name, owner_phone, owner_email, cancellation_terms, buffer_minutes')
+      .select('business_name, owner_phone, owner_email, cancellation_terms, buffer_minutes, booking_window_days')
       .eq('id', 1)
       .single()
       .then(({ data, error }) => {
@@ -24,6 +25,7 @@ function BusinessSettings() {
           ...data,
           owner_phone: data.owner_phone ?? '',
           owner_email: data.owner_email ?? '',
+          booking_window_days: data.booking_window_days ?? 60,
         })
       })
     return () => { ignore = true }
@@ -41,6 +43,11 @@ function BusinessSettings() {
       setMessage('Buffer must be a whole number of minutes between 0 and 480.')
       return
     }
+    const windowDays = Number(form.booking_window_days)
+    if (!Number.isInteger(windowDays) || windowDays < 7 || windowDays > 180) {
+      setMessage('Booking window must be a whole number of days between 7 and 180.')
+      return
+    }
     if (!form.cancellation_terms.trim()) {
       setMessage('Please enter your cancellation terms.')
       return
@@ -52,6 +59,7 @@ function BusinessSettings() {
       owner_email: form.owner_email.trim() || null,
       cancellation_terms: form.cancellation_terms.trim(),
       buffer_minutes: buffer,
+      booking_window_days: windowDays,
       updated_at: new Date().toISOString(),
     }).eq('id', 1)
 
@@ -84,6 +92,11 @@ function BusinessSettings() {
         <label htmlFor="biz-buffer">Buffer between jobs (minutes)</label><br />
         <input id="biz-buffer" type="number" min="0" max="480" step="15"
           value={form.buffer_minutes} onChange={(e) => change('buffer_minutes', e.target.value)} />
+        <br /><br />
+
+        <label htmlFor="biz-window">How far ahead clients can book (days)</label><br />
+        <input id="biz-window" type="number" min="7" max="180" step="1"
+          value={form.booking_window_days} onChange={(e) => change('booking_window_days', e.target.value)} />
         <br /><br />
 
         <label htmlFor="biz-terms">Cancellation terms (shown on the booking summary and in emails)</label><br />

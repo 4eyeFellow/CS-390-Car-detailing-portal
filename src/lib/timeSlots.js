@@ -10,7 +10,7 @@ import { supabase } from './supabaseClient'
 
 const TIME_ZONE = 'America/Chicago' // the business works in Evansville time
 const SLOT_STEP_MINUTES = 30        // offer a start time every 30 minutes
-export const DAYS_AHEAD = 14        // how far ahead clients can book
+export const DAYS_AHEAD = 14        // default booking window when the owner hasn't set one
 
 const MINUTE = 60 * 1000
 
@@ -42,10 +42,22 @@ function toMinutes(time) {
   return hours * 60 + minutes
 }
 
-// Load the owner's working hours and the busy times for the next DAYS_AHEAD days
-export async function loadSchedule() {
+// How many days ahead clients can book, set by the owner in Business Settings.
+// Falls back to DAYS_AHEAD if it can't be read.
+export async function loadBookingWindow() {
+  const { data, error } = await supabase
+    .from('business_settings')
+    .select('booking_window_days')
+    .eq('id', 1)
+    .single()
+  if (error || !data?.booking_window_days) return DAYS_AHEAD
+  return data.booking_window_days
+}
+
+// Load the owner's working hours and the busy times for the next daysAhead days
+export async function loadSchedule(daysAhead = DAYS_AHEAD) {
   const from = new Date()
-  const to = new Date(from.getTime() + (DAYS_AHEAD + 1) * 24 * 60 * MINUTE)
+  const to = new Date(from.getTime() + (daysAhead + 1) * 24 * 60 * MINUTE)
 
   const [rulesResult, busyResult] = await Promise.all([
     supabase.from('availability_rules').select('weekday, start_time, end_time'),
@@ -62,12 +74,12 @@ export async function loadSchedule() {
 }
 
 // Returns [{ date: 'Mon, Dec 1', slots: [Date, Date, ...] }, ...] for days that have open slots
-export function findOpenSlots(schedule, jobMinutes, travelMinutes) {
+export function findOpenSlots(schedule, jobMinutes, travelMinutes, daysAhead = DAYS_AHEAD) {
   const now = new Date()
   const today = evansvilleParts(now)
   const days = []
 
-  for (let offset = 0; offset <= DAYS_AHEAD; offset++) {
+  for (let offset = 0; offset <= daysAhead; offset++) {
     // The calendar day "offset" days from today (UTC math so it's just the date)
     const calendarDay = new Date(Date.UTC(today.year, today.month - 1, today.day + offset))
     const year = calendarDay.getUTCFullYear()
