@@ -114,7 +114,7 @@ Contribution: 25%</br>
 # **Milestone 6: Final Project Deliverable & Demo**
 Finch Gerwe</br>
 Developer/SCRUM Master</br>
-Double checked project board, added deployment link, polished and recorded team retrospective, worked on Lessons & Future work slide
+Double checked project board and updated after final code push, added deployment link, polished and recorded team retrospective, worked on Lessons & Future work slide
 </br>
 Contribution: 25%</br>
 
