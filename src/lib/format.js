@@ -14,3 +14,26 @@ export function formatDateTime(value) {
     timeStyle: 'short',
   })
 }
+
+// Phone number typed by the client -> "812-555-0101". Extra digits are dropped.
+export function formatPhone(value) {
+  let digits = value.replace(/\D/g, '')
+  if (digits.length === 11 && digits.startsWith('1')) digits = digits.slice(1) // +1 country code
+  digits = digits.slice(0, 10)
+  return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join('-')
+}
+
+// { year: 2019, make: 'Ford', model: 'F-150' } -> "2019 Ford F-150"
+export function vehicleLabel(vehicle) {
+  const name = [vehicle?.year, vehicle?.make, vehicle?.model].filter(Boolean).join(' ')
+  return name || 'Car without a name'
+}
+
+// Appointment status from the database -> text for people
+export const STATUS_LABELS = {
+  pending: 'Booked',
+  confirmed: 'Confirmed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  no_show: 'No show',
+}

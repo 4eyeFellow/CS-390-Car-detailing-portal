@@ -26,7 +26,7 @@ function CalendarConnection() {
   useEffect(() => {
     // Remove ?calendar=... from the address bar so a refresh doesn't repeat the message
     if (new URLSearchParams(window.location.search).has('calendar')) {
-      window.history.replaceState(null, '', window.location.pathname)
+      window.history.replaceState(null, '', window.location.pathname + '#admin_dashboard')
     }
   }, [])
 
@@ -86,7 +86,7 @@ function CalendarConnection() {
           </button>
         </>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status" className="notice">{message}</p>}
     </section>
   )
 }

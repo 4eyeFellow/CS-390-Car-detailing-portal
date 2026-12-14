@@ -1,0 +1,148 @@
+/* Package cards and add-on rows on the Select Package page */
+
+.package-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.package-card,
+.addon-row {
+  position: relative; /* the button covers the whole card, see ::after below */
+  border: 1px solid #a9bab4;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.package-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.package-card:hover,
+.addon-row:hover {
+  border-color: var(--ink);
+}
+
+.package-card.chosen,
+.addon-row.chosen {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.package-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.package-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+}
+
+.styled .package-body h3 {
+  font-size: 1.6rem;
+}
+
+.package-body p {
+  flex: 1;
+  color: var(--muted);
+}
+
+.package-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin-bottom: 12px;
+}
+
+.package-price strong {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.addon-rows {
+  display: grid;
+  gap: 10px;
+}
+
+.addon-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 10px 16px 10px 10px;
+}
+
+.addon-row.no-image {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding-left: 16px;
+}
+
+.addon-row img {
+  width: 68px;
+  height: 54px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.styled .addon-row h3 {
+  margin: 0;
+}
+
+.addon-row strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.styled .addon-row button {
+  min-width: 104px;
+}
+
+/* Clicking anywhere on the card presses its button */
+.package-card button::after,
+.addon-row button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.styled .package-card button[aria-pressed='true'],
+.styled .addon-row button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: white;
+}
+
+@media (max-width: 560px) {
+  .addon-row,
+  .addon-row.no-image {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 14px 16px;
+  }
+
+  .addon-row img {
+    display: none;
+  }
+
+  .addon-row strong {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .styled .addon-row button {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+}

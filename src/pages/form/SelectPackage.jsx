@@ -2,52 +2,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { formatPrice } from '../../lib/format'
 import { getBookingDraft, saveBookingDraft } from '../../lib/bookingDraft'
-import SiteLayout from '../../components/SiteLayout'
-
-// Styling
-const listStyle = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '15px',
-  marginBottom: '35px'
-}
-
-const rowStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: '20px',
-  border: '1px solid #ddd',
-  borderRadius: '12px',
-  padding: '20px',
-  backgroundColor: 'white'
-}
-
-const imageStyle = {
-  width: '160px',
-  height: '120px',
-  objectFit: 'cover',
-  borderRadius: '8px'
-}
-
-const detailsStyle = {
-  flex: '1 1 200px'
-}
-
-const selectionStyle = {
-  width: '140px',
-  textAlign: 'center',
-  marginLeft: 'auto'
-}
-
-const buttonStyle = {
-  width: '100%',
-  padding: '12px 20px',
-  border: '1px solid black',
-  borderRadius: '8px',
-  fontSize: '16px',
-  cursor: 'pointer'
-}
+import { formatDuration } from '../../lib/jobTime'
+import BookingPage from '../../components/BookingPage'
+import JobTicket from '../../components/JobTicket'
+import './SelectPackage.css'
 
 // US 5: View and select packages and add-ons
 function SelectPackage({ navigate }) {
@@ -123,173 +81,83 @@ function SelectPackage({ navigate }) {
     navigate('form_selectdate')
   }
 
-  // Display a package or add-on in a horizontal row
-  function serviceRow(item, isPackage) {
-    const selected = isPackage
-      ? packageId === item.id
-      : addOnIds.includes(item.id)
-
+  // "Select" / "+ Add" button. Its click area covers the whole card (see SelectPackage.css).
+  function chooseButton(selected, text, selectedText, onClick) {
     return (
-      <div
-        key={item.id}
-        style={{
-          ...rowStyle,
-          borderColor: selected ? 'black' : '#ddd',
-          backgroundColor: selected ? '#f7f7f7' : 'white'
-        }}
-      >
-
-        {/* Service image */}
-        {item.image_url ? (
-          <img
-            src={item.image_url}
-            alt={item.name}
-            style={imageStyle}
-          />
-        ) : (
-          <div style={{
-            ...imageStyle,
-            backgroundColor: '#f2f2f2',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#888',
-            fontSize: '14px'
-          }}>
-            No image
-          </div>
-        )}
-
-        {/* Service information */}
-        <div style={detailsStyle}>
-          <h3 style={{ margin: '0 0 8px' }}>
-            {item.name}
-          </h3>
-
-          <p style={{
-            color: '#666',
-            margin: '0 0 10px'
-          }}>
-            {item.description}
-          </p>
-
-          <p style={{
-            color: '#888',
-            fontSize: '14px',
-            margin: '0'
-          }}>
-            {item.duration_minutes} minutes
-          </p>
-        </div>
-
-        {/* Price and selection button */}
-        <div style={selectionStyle}>
-          <p style={{
-            fontSize: '22px',
-            fontWeight: 'bold',
-            margin: '0 0 12px'
-          }}>
-            {formatPrice(item.price_cents)}
-          </p>
-
-          <button
-            type="button"
-            aria-pressed={selected}
-            style={{
-              ...buttonStyle,
-              backgroundColor: selected ? 'black' : 'white',
-              color: selected ? 'white' : 'black'
-            }}
-            onClick={() => {
-              if (isPackage) {
-                selectPackage(item.id)
-              } else {
-                toggleAddOn(item.id)
-              }
-            }}
-          >
-            {isPackage
-              ? selected ? '✓ Selected' : 'Select'
-              : selected ? '✓ Added' : '+ Add'}
-          </button>
-        </div>
-
-      </div>
+      <button type="button" aria-pressed={selected} onClick={onClick}>
+        {selected ? selectedText : text}
+      </button>
     )
   }
 
   return (
-    <SiteLayout navigate={navigate}>
-      <div className="page">
+    <BookingPage
+      navigate={navigate}
+      page="form_selectpackage"
+      title="Choose your package"
+      intro="Pick one package, then add anything extra your car needs."
+      ticket={
+        <JobTicket
+          selectedPackage={packages.find((item) => item.id === packageId)}
+          selectedAddOns={addOns.filter((item) => addOnIds.includes(item.id))}
+        />
+      }
+      actions={
+        <>
+          <button onClick={() => navigate('form_getcardetails')}>Back</button>
+          <button className="primary" onClick={handleContinue} disabled={loading}>Continue</button>
+        </>
+      }
+    >
+      {loading && <p className="muted">Loading services...</p>}
 
-        <h1>SELECT YOUR DETAILING PACKAGE</h1>
-
-        <p>
-          Choose a detailing package and any additional services.
-        </p>
-
-        {loading && <p>Loading services...</p>}
-
-        {/* Packages */}
-        <h2>Packages</h2>
-
-        <p style={{ color: '#666' }}>
-          Select one.
-        </p>
-
-        <div style={listStyle}>
-          {packages.map((item) => serviceRow(item, true))}
-        </div>
-
-        {/* Add-ons */}
-        <h2>Add-Ons</h2>
-
-        <p style={{ color: '#666' }}>
-          Select any additional services (optional).
-        </p>
-
-        <div style={listStyle}>
-          {addOns.map((item) => serviceRow(item, false))}
-        </div>
-
-        {error && <p role="alert">{error}</p>}
-
-        {/* Navigation */}
-        <div style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          gap: '10px',
-          marginTop: '20px'
-        }}>
-
-          <button
-            style={{
-              ...buttonStyle,
-              width: 'auto'
-            }}
-            onClick={() => navigate('form_getcardetails')}
-          >
-            Back
-          </button>
-
-          <button
-            className="primary"
-            style={{
-              ...buttonStyle,
-              width: '140px',
-              backgroundColor: 'black',
-              color: 'white'
-            }}
-            onClick={handleContinue}
-            disabled={loading}
-          >
-            Continue
-          </button>
-
-        </div>
-
+      <div className="package-cards">
+        {packages.map((item) => {
+          const selected = packageId === item.id
+          return (
+            <article key={item.id} className={selected ? 'package-card chosen' : 'package-card'}>
+              {item.image_url && <img src={item.image_url} alt="" />}
+              <div className="package-body">
+                <h3>{item.name}</h3>
+                <p>{item.description}</p>
+                <div className="package-price">
+                  <strong>{formatPrice(item.price_cents)}</strong>
+                  <span className="muted">about {formatDuration(item.duration_minutes)}</span>
+                </div>
+                {chooseButton(selected, 'Select', '✓ Selected', () => selectPackage(item.id))}
+              </div>
+            </article>
+          )
+        })}
       </div>
-    </SiteLayout>
+
+      {addOns.length > 0 && (
+        <>
+          <h2>Add-ons (optional)</h2>
+          <div className="addon-rows">
+            {addOns.map((item) => {
+              const selected = addOnIds.includes(item.id)
+              return (
+                <article
+                  key={item.id}
+                  className={`addon-row${selected ? ' chosen' : ''}${item.image_url ? '' : ' no-image'}`}
+                >
+                  {item.image_url && <img src={item.image_url} alt="" />}
+                  <div>
+                    <h3>{item.name}</h3>
+                    <small>{item.description} Adds {formatDuration(item.duration_minutes)}.</small>
+                  </div>
+                  <strong>{formatPrice(item.price_cents)}</strong>
+                  {chooseButton(selected, '+ Add', '✓ Added', () => toggleAddOn(item.id))}
+                </article>
+              )
+            })}
+          </div>
+        </>
+      )}
+
+      {error && <p role="alert">{error}</p>}
+    </BookingPage>
   )
 }
 

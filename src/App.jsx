@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from './lib/useAuth'
+import SiteLayout from './components/SiteLayout'
 
 // Main pages
 import NavigateTo from './pages/NavigateTo'
@@ -48,10 +49,28 @@ const pages = {
   form_confirmation: Confirmation
 }
 
+// Name of each page in the browser tab
+const TITLES = {
+  sign_in: 'Sign in',
+  my_profile: 'My profile',
+  admin_dashboard: 'Admin dashboard',
+  appointment_list: 'Appointments',
+  not_allowed: 'Staff only',
+  form_getclientdetails: 'Your details',
+  form_getcardetails: 'Your car',
+  form_selectpackage: 'Choose a package',
+  form_selectdate: 'Pick a time',
+  form_reviewsubmit: 'Review your booking',
+  form_confirmation: 'Booking confirmed'
+}
+const SITE_NAME = 'Evansville Mobile Car Detailing'
+
 // The page named in the address bar, e.g. ".../#form_selectdate" -> "form_selectdate"
 function pageFromUrl() {
+  // Google Calendar sends the owner back to "/?calendar=connected": show the result on the dashboard
+  if (new URLSearchParams(window.location.search).has('calendar')) return 'admin_dashboard'
   const name = window.location.hash.slice(1)
-  return pages[name] ? name : 'navigate_to'
+  return Object.hasOwn(pages, name) ? name : 'navigate_to'
 }
 
 function App() {
@@ -73,11 +92,6 @@ function App() {
     window.scrollTo(0, 0)
   }
 
-  // Wait until we know who is signed in and their role
-  if (loading || (user && !profile)) {
-    return <div className="page"><p>Loading...</p></div>
-  }
-
   // Send people to sign in, or block clients from staff pages
   let pageToShow = page
   if (STAFF_PAGES.includes(page) && !isStaff) {
@@ -88,12 +102,22 @@ function App() {
     pageToShow = 'admin_dashboard'
   }
 
+  // Wait until we know who is signed in and their role
+  const waiting = loading || (user && !profile)
+
+  useEffect(() => {
+    document.title = !waiting && TITLES[pageToShow] ? `${TITLES[pageToShow]} | ${SITE_NAME}` : SITE_NAME
+  }, [waiting, pageToShow])
+
+  if (waiting) {
+    return <SiteLayout navigate={navigate}><div className="page"><p className="muted">Loading...</p></div></SiteLayout>
+  }
+
   const CurrentPage = pages[pageToShow]
 
   return (
-    <div>
-      <CurrentPage navigate={navigate} />
-    </div>
+    // redirected: they asked for another page and have to sign in first
+    <CurrentPage navigate={navigate} redirected={pageToShow !== page} />
   )
 }
 

@@ -1,18 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { getBookingDraft, saveBookingDraft } from '../../lib/bookingDraft'
-import { getJobMinutes, formatDuration } from '../../lib/jobTime'
+import { getJobMinutes } from '../../lib/jobTime'
 import { getTravelTime } from '../../lib/travelTime'
 import { loadSchedule, loadBookingWindow, findOpenSlots } from '../../lib/timeSlots'
 import { useAuth } from '../../lib/useAuth'
-import SiteLayout from '../../components/SiteLayout'
+import BookingPage from '../../components/BookingPage'
+import JobTicket from '../../components/JobTicket'
+import AddressInput from '../../components/AddressInput'
 import DatePicker from '../../components/DatePicker'
 
 function SelectDate({ navigate }) {
   const { user } = useAuth()
+  const userId = user?.id
   const [draft] = useState(getBookingDraft)
   const [packages, setPackages] = useState([])
   const [addOns, setAddOns] = useState([])
+  const [servicesLoaded, setServicesLoaded] = useState(false)
   const [loadError, setLoadError] = useState('')
 
   // Choices from the Select Package page
@@ -24,6 +28,7 @@ function SelectDate({ navigate }) {
   const [travelError, setTravelError] = useState('')
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState('')
+  const latestAddress = useRef(draft.serviceAddress) // what is in the address box right now
 
   // US 6 (#7): working hours + busy times, and the chosen slot
   const [schedule, setSchedule] = useState(null)
@@ -33,18 +38,18 @@ function SelectDate({ navigate }) {
   // Working hours and bookings can only be read when signed in.
   // The owner sets how far ahead clients can book (Business Settings).
   useEffect(() => {
-    if (!user) return
+    if (!userId) return
     loadBookingWindow()
       .then((daysAhead) => loadSchedule(daysAhead).then((loaded) => setSchedule({ ...loaded, daysAhead })))
       .catch(() => setScheduleError('Available times could not be loaded. Please refresh the page.'))
-  }, [user])
+  }, [userId])
 
   // Load packages and add-ons with their durations
   useEffect(() => {
     async function loadServices() {
       const [packageResult, addOnResult] = await Promise.all([
-        supabase.from('packages').select('id, name, duration_minutes').eq('is_active', true).order('price_cents'),
-        supabase.from('add_ons').select('id, name, duration_minutes').eq('is_active', true).order('price_cents')
+        supabase.from('packages').select('id, name, price_cents, duration_minutes').eq('is_active', true).order('price_cents'),
+        supabase.from('add_ons').select('id, name, price_cents, duration_minutes').eq('is_active', true).order('price_cents')
       ])
       if (packageResult.error || addOnResult.error) {
         setLoadError('Services could not be loaded. Please refresh the page.')
@@ -52,6 +57,7 @@ function SelectDate({ navigate }) {
       }
       setPackages(packageResult.data)
       setAddOns(addOnResult.data)
+      setServicesLoaded(true)
     }
     loadServices()
   }, [])
@@ -67,17 +73,27 @@ function SelectDate({ navigate }) {
   const slotStillOpen = openDays.some((d) => d.slots.some((s) => s.toISOString() === startsAt))
   const chosenSlot = slotStillOpen ? startsAt : null
 
-  function handleAddressChange(event) {
-    setAddress(event.target.value)
+  function handleAddressChange(text) {
+    setAddress(text)
+    latestAddress.current = text
     setTravelMinutes(null) // the old travel time no longer matches
     setTravelError('')
+    setError('')
+    setChecking(false) // a check that is still running is for the old address
   }
 
-  async function handleCheckTravel() {
+  // Picked from the suggestions: fill it in and check it right away
+  function handleAddressPick(picked) {
+    handleAddressChange(picked)
+    checkAddress(picked)
+  }
+
+  async function checkAddress(typed) {
     setChecking(true)
     setTravelError('')
-    setError('') // the old "calculate the travel time" message no longer applies
-    const result = await getTravelTime(address)
+    setError('') // the old "check address" message no longer applies
+    const result = await getTravelTime(typed)
+    if (latestAddress.current !== typed) return // the address was changed while we were looking it up
     setChecking(false)
     if (result.error) {
       setTravelMinutes(null)
@@ -85,6 +101,9 @@ function SelectDate({ navigate }) {
       return
     }
     setTravelMinutes(result.minutes)
+    setAddress(result.address)
+    latestAddress.current = result.address
+    saveBookingDraft({ serviceAddress: result.address, travelMinutes: result.minutes })
   }
 
   function handleContinue() {
@@ -93,7 +112,8 @@ function SelectDate({ navigate }) {
       return
     }
     if (travelMinutes === null) {
-      setError('Please enter your address and calculate the travel time.')
+      // If the address was already rejected, that message is on screen; don't show a second one
+      if (!travelError) setError('Please enter your address and press "Check address".')
       return
     }
     if (!chosenSlot) {
@@ -105,76 +125,74 @@ function SelectDate({ navigate }) {
   }
 
   return (
-    <SiteLayout navigate={navigate}>
-      <div className="page">
-        <h1>Select Date</h1>
-        {loadError && <p role="alert">{loadError}</p>}
+    <BookingPage
+      navigate={navigate}
+      page="form_selectdate"
+      title="Where and when?"
+      intro="Give us the address first. Then you'll see the times we can be there."
+      ticket={
+        <JobTicket
+          selectedPackage={selectedPackage}
+          selectedAddOns={selectedAddOns}
+          address={travelMinutes !== null ? address : ''}
+          startsAt={chosenSlot}
+        />
+      }
+      actions={
+        <>
+          <button onClick={() => navigate('form_selectpackage')}>Back</button>
+          <button className="primary" onClick={handleContinue}>Continue</button>
+        </>
+      }
+    >
+      {loadError && <p role="alert">{loadError}</p>}
 
-        {/* Opened without choosing a package first (e.g. a new tab): send them to Select Package */}
-        {!packageId && (
-          <>
-            <h2>Package</h2>
-            <p>You haven't chosen a package yet.</p>
-            <button className="primary" onClick={() => navigate('form_selectpackage')}>Choose a package</button>
-          </>
-        )}
+      {/* Opened without choosing a package first (e.g. a new tab), or it was removed from the menu */}
+      {servicesLoaded && !selectedPackage && (
+        <section className="panel">
+          <h2>Choose a package first</h2>
+          <p>We need to know how long the job takes before we can show you times.</p>
+          <button className="primary" onClick={() => navigate('form_selectpackage')}>Choose a package</button>
+        </section>
+      )}
 
-        {/* US 3 (#5): how long the job takes */}
-        <h2>Estimated Job Time</h2>
-        {selectedPackage ? (
-          <>
-            <p>
-              {selectedPackage.name} ({formatDuration(selectedPackage.duration_minutes)})
-              {selectedAddOns.map((a) => (
-                <span key={a.id}><br />+ {a.name} ({formatDuration(a.duration_minutes)})</span>
-              ))}
-            </p>
-            <p><strong>Your job will take about {formatDuration(jobMinutes)}.</strong></p>
-          </>
-        ) : (
-          <p>Choose a package to see how long your job will take.</p>
-        )}
-
-        {/* US 4 (#6): drive time to the job */}
-        <h2>Job Address</h2>
-        <label htmlFor="service-address">Where will the car be during the detail?</label>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', margin: '0.4em 0 1em' }}>
-          <input
-            id="service-address"
-            type="text"
-            style={{ flex: '1 1 260px', maxWidth: '480px' }}
-            placeholder="Street, city, state"
-            value={address}
-            onChange={handleAddressChange}
-          />
-          <button onClick={handleCheckTravel} disabled={checking}>
-            {checking ? 'Calculating...' : 'Calculate Travel Time'}
-          </button>
-        </div>
+      {/* US 4 (#6): drive time to the job. Used to work out the open times and shown to the
+          owner on Upcoming Jobs, but not to the client. */}
+      <section className="panel">
+        <h2>Address</h2>
+        <form onSubmit={(event) => { event.preventDefault(); checkAddress(address) }}>
+          <div className="field">
+            <label htmlFor="service-address">Where will the car be during the detail?</label>
+            <div className="input-with-button">
+              <AddressInput
+                id="service-address"
+                value={address}
+                onChange={handleAddressChange}
+                onPick={handleAddressPick}
+              />
+              <button type="submit" disabled={checking}>
+                {checking ? 'Checking...' : 'Check address'}
+              </button>
+            </div>
+          </div>
+        </form>
         {travelError && <p role="alert">{travelError}</p>}
-        {travelMinutes !== null && <p>Travel time to you: about {formatDuration(travelMinutes)}.</p>}
-
-        {selectedPackage && travelMinutes !== null && (
-          <p>
-            <strong>Total time we save on the schedule: {formatDuration(jobMinutes + travelMinutes)}</strong>
-            {' '}(travel + job)
-          </p>
+        {travelMinutes !== null && (
+          <p className="notice">Good news, we can come to you.</p>
         )}
+      </section>
 
-        {/* US 6 (#7): only times that fit the job and the drive */}
-        <h2>Date & Time</h2>
-        {!user ? (
-          <p>
-            Please sign in to see available times.
-            <br />
-            <button style={{ marginTop: '0.75em' }} onClick={() => navigate('sign_in')}>Sign In</button>
-          </p>
-        ) : scheduleError ? (
+      {/* US 6 (#7): only times that fit the job (US 3) and the drive */}
+      <section className="panel">
+        <h2>Day and time</h2>
+        {scheduleError ? (
           <p role="alert">{scheduleError}</p>
         ) : !schedule ? (
-          <p>Loading available times...</p>
+          <p className="muted">Loading available times...</p>
         ) : !canShowSlots ? (
-          <p>Choose a package and calculate the travel time to see available times.</p>
+          <p className="muted">
+            {selectedPackage ? 'Check your address to see the open times.' : 'Open times show up here.'}
+          </p>
         ) : openDays.length === 0 ? (
           <p>Sorry, there are no open times in the next {schedule.daysAhead} days for this job. Please call us and we'll fit you in.</p>
         ) : (
@@ -186,19 +204,10 @@ function SelectDate({ navigate }) {
             jobMinutes={jobMinutes}
           />
         )}
+      </section>
 
-        {error && <p role="alert">{error}</p>}
-
-        <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-          <button onClick={() => navigate('navigate_to')}>
-            Back to Navigation
-          </button>
-          <button className="primary" onClick={handleContinue}>
-            Continue
-          </button>
-        </div>
-      </div>
-    </SiteLayout>
+      {error && <p role="alert">{error}</p>}
+    </BookingPage>
   )
 }
 

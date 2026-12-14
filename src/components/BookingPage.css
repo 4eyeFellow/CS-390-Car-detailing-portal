@@ -1,0 +1,182 @@
+/* Layout shared by the booking steps (BookingPage.jsx) and the job ticket next to them (JobTicket.jsx) */
+
+/* STEPS at the top: 1 You - 2 Car - 3 Package - 4 Time - 5 Review */
+
+.steps {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.steps ol {
+  display: flex;
+  gap: clamp(10px, 3vw, 36px);
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  padding: 13px 0 11px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.steps li[aria-current] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.styled .steps button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--good);
+  font: inherit;
+}
+
+.styled .steps button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 560px) {
+  .steps ol {
+    justify-content: space-between;
+  }
+
+  .steps li {
+    font-size: 1.05rem;
+  }
+
+  .steps .step-number {
+    display: none;
+  }
+}
+
+/* TWO COLUMNS: the form on the left, the ticket on the right */
+
+.booking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'intro' 'main' 'ticket' 'actions';
+  gap: 0 clamp(28px, 4vw, 56px);
+}
+
+.booking-intro { grid-area: intro; }
+.booking-main { grid-area: main; min-width: 0; }
+.booking-actions { grid-area: actions; }
+.booking-ticket { grid-area: ticket; }
+
+@media (min-width: 960px) {
+  .booking.has-ticket {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'intro ticket' 'main ticket' 'actions ticket';
+  }
+
+  .booking-ticket .ticket {
+    position: sticky;
+    top: 24px;
+    margin-bottom: 0;
+  }
+}
+
+.booking:not(.has-ticket) {
+  max-width: 720px;
+}
+
+.booking-actions {
+  justify-content: space-between;
+  margin-top: 0.6em;
+}
+
+.styled .booking-actions .primary {
+  min-width: 150px;
+  padding: 0.75em 1.5em;
+}
+
+/* JOB TICKET: looks like the paper ticket on a car's dashboard */
+
+.ticket {
+  position: relative;
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  background-color: var(--green);
+  color: white;
+}
+
+.ticket-top {
+  padding: 20px 22px 16px;
+}
+
+.styled .ticket h2 {
+  margin: 0 0 0.6em;
+  font-size: 1.5rem;
+}
+
+/* Tear line with a notch on each side */
+.ticket-total {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 22px 18px;
+  border-top: 2px dashed #4b716a;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.ticket-total::before,
+.ticket-total::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--paper);
+}
+
+.ticket-total::before { left: -9px; }
+.ticket-total::after { right: -9px; }
+
+.ticket-total strong {
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket dl {
+  margin: 0;
+}
+
+.ticket dt {
+  color: var(--mist);
+  font-size: 0.92rem;
+}
+
+.ticket dd {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.ticket dd:last-child {
+  margin-bottom: 0;
+}
+
+.ticket-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-empty {
+  color: var(--mist);
+}

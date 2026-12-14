@@ -1,0 +1,32 @@
+/* Address box with suggestions (AddressInput.jsx) */
+
+.address-input {
+  position: relative;
+  flex: 1 1 240px;
+}
+
+.styled .address-list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #a9bab4;
+  border-radius: 7px;
+  background-color: var(--surface);
+  box-shadow: 0 8px 22px rgb(15 43 39 / 0.16);
+  list-style: none;
+}
+
+.address-list li {
+  padding: 10px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.address-list li:hover,
+.address-list li[aria-selected='true'] {
+  background-color: var(--accent-soft);
+}

@@ -1,19 +1,15 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../lib/useAuth'
-import { formatDateTime, formatPrice } from '../lib/format'
+import { formatDateTime, formatPhone, formatPrice, vehicleLabel } from '../lib/format'
 import SiteLayout from '../components/SiteLayout'
+import StatusTag from '../components/StatusTag'
 
 // US 13: a signed-in client's saved info, saved vehicles and appointment history.
 // App.jsx only shows this page to signed-in users.
 // The database (row level security) only returns this client's own rows.
 
 const CANCEL_DAYS_NOTICE = 7
-
-function vehicleLabel(v) {
-  const name = [v.year, v.make, v.model].filter(Boolean).join(' ')
-  return name || 'Vehicle'
-}
 
 // Loads everything this page shows. The database only returns this client's rows.
 async function fetchMyData(userId) {
@@ -52,16 +48,18 @@ async function fetchMyData(userId) {
 }
 
 function MyProfile({ navigate }) {
-  const { user, refreshProfile, signOut } = useAuth()
+  const { user, refreshProfile } = useAuth()
 
   // Saved info form, filled in from the profile when the page loads
   const [fullName, setFullName] = useState('')
   const [phone, setPhone] = useState('')
   const [infoMessage, setInfoMessage] = useState('')
+  const [infoError, setInfoError] = useState('')
 
   const [vehicles, setVehicles] = useState([])
   const [upcoming, setUpcoming] = useState([])
   const [history, setHistory] = useState([])
+  const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [reloadKey, setReloadKey] = useState(0) // bump to reload the data
 
@@ -69,12 +67,13 @@ function MyProfile({ navigate }) {
     let ignore = false
     fetchMyData(user.id).then((result) => {
       if (ignore) return
+      setLoading(false)
       if (result.error) {
         setLoadError('Could not load your saved info. Please refresh the page.')
         return
       }
       setFullName(result.profile.full_name ?? '')
-      setPhone(result.profile.phone ?? '')
+      setPhone(formatPhone(result.profile.phone ?? ''))
       setVehicles(result.vehicles)
       setUpcoming(result.upcoming)
       setHistory(result.history)
@@ -84,17 +83,23 @@ function MyProfile({ navigate }) {
 
   async function saveInfo(event) {
     event.preventDefault()
+    setInfoMessage('')
     if (!fullName.trim()) {
-      setInfoMessage('Please enter your name.')
+      setInfoError('Please enter your name.')
       return
     }
+    if (phone && phone.length !== 12) {
+      setInfoError('Please enter a 10 digit phone number, like 812-555-0101.')
+      return
+    }
+    setInfoError('')
     const { error } = await supabase
       .from('profiles')
       .update({ full_name: fullName.trim(), phone: phone.trim() })
       .eq('id', user.id)
 
     if (error) {
-      setInfoMessage('Could not save. Please try again.')
+      setInfoError('Could not save. Please try again.')
       return
     }
     setInfoMessage('Saved!')
@@ -114,82 +119,116 @@ function MyProfile({ navigate }) {
   return (
     <SiteLayout navigate={navigate}>
       <div className="page">
-        <h1>My Profile</h1>
-        <p>Signed in as {user.email}</p>
+        <div className="page-top">
+          <div>
+            <h1>My Profile</h1>
+            <p className="muted">Signed in as {user.email}</p>
+          </div>
+          <button className="primary" onClick={() => navigate('form_getclientdetails')}>Book a Detail</button>
+        </div>
+
         {loadError && <p role="alert">{loadError}</p>}
 
-        <button className="primary" onClick={() => navigate('form_getclientdetails')}>
-          Book a Detail
-        </button>
+        <div className="profile">
+          <div>
+            <section className="panel">
+              <h2>Upcoming Appointments</h2>
+              {loading ? (
+                <p className="muted">Loading...</p>
+              ) : upcoming.length === 0 ? (
+                <p className="muted">No upcoming appointments.</p>
+              ) : (
+                <ul className="rows">
+                  {upcoming.map((a) => (
+                    <li key={a.id}>
+                      <div>
+                        <h3>{formatDateTime(a.starts_at)}</h3>
+                        <p>
+                          {a.packages?.name ?? 'Detail'} for {vehicleLabel(a.vehicles)}, {formatPrice(a.total_price_cents)}
+                          <br />
+                          {a.service_address}
+                        </p>
+                        {!a.cancellable && (
+                          <small>Can't be cancelled online within {CANCEL_DAYS_NOTICE} days. Please call to change it.</small>
+                        )}
+                      </div>
+                      <div className="row-end">
+                        <StatusTag status={a.status} />
+                        {a.cancellable && (
+                          <button className="small" onClick={() => cancelAppointment(a.id)}>Cancel</button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-        <h2>My Info</h2>
-        <p>This is filled in for you automatically when you book.</p>
-        <form onSubmit={saveInfo} style={{ maxWidth: '360px' }}>
-          <label htmlFor="profile-name">Full name</label><br />
-          <input id="profile-name" type="text" style={{ width: '100%' }}
-            value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
-          <br /><br />
-          <label htmlFor="profile-phone">Phone</label><br />
-          <input id="profile-phone" type="tel" style={{ width: '100%' }}
-            value={phone} onChange={(e) => { setPhone(e.target.value); setInfoMessage('') }} />
-          <br /><br />
-          <button type="submit">Save</button>
-          {infoMessage && <span role="status"> {infoMessage}</span>}
-        </form>
+            <section className="panel">
+              <h2>Appointment History</h2>
+              {loading ? (
+                <p className="muted">Loading...</p>
+              ) : history.length === 0 ? (
+                <p className="muted">No past appointments yet.</p>
+              ) : (
+                <ul className="rows">
+                  {history.map((a) => (
+                    <li key={a.id}>
+                      <span>
+                        {formatDateTime(a.starts_at)}
+                        <br />
+                        <small>{a.packages?.name ?? 'Detail'}, {formatPrice(a.total_price_cents)}</small>
+                      </span>
+                      <StatusTag status={a.status} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
-        <h2>My Vehicles</h2>
-        {vehicles.length === 0 ? (
-          <p>No saved vehicles yet. They're saved when you book.</p>
-        ) : (
-          <ul>
-            {vehicles.map((v) => (
-              <li key={v.id}>
-                {vehicleLabel(v)}
-                {v.color && `, ${v.color}`}
-                {v.condition && ` (condition: ${v.condition})`}
-              </li>
-            ))}
-          </ul>
-        )}
+          <div>
+            <section className="panel">
+              <h2>My Info</h2>
+              <p className="muted">This is filled in for you automatically when you book.</p>
+              <form onSubmit={saveInfo}>
+                <div className="field">
+                  <label htmlFor="profile-name">Full name</label>
+                  <input id="profile-name" type="text" autoComplete="name"
+                    value={fullName} onChange={(e) => { setFullName(e.target.value); setInfoMessage('') }} />
+                </div>
+                <div className="field">
+                  <label htmlFor="profile-phone">Phone</label>
+                  <input id="profile-phone" type="tel" autoComplete="tel" placeholder="812-555-0101"
+                    value={phone} onChange={(e) => { setPhone(formatPhone(e.target.value)); setInfoMessage('') }} />
+                </div>
+                <button type="submit">Save</button>
+                {infoError && <p role="alert">{infoError}</p>}
+                {infoMessage && <p role="status" className="notice">{infoMessage}</p>}
+              </form>
+            </section>
 
-        <h2>Upcoming Appointments</h2>
-        {upcoming.length === 0 ? (
-          <p>No upcoming appointments.</p>
-        ) : (
-          <ul>
-            {upcoming.map((a) => (
-              <li key={a.id} style={{ marginBottom: '10px' }}>
-                <strong>{formatDateTime(a.starts_at)}</strong>: {a.packages?.name ?? 'Detail'}
-                {' '}for {a.vehicles ? vehicleLabel(a.vehicles) : 'your vehicle'}, {formatPrice(a.total_price_cents)} ({a.status})
-                <br />
-                {a.service_address}
-                <br />
-                {a.cancellable ? (
-                  <button onClick={() => cancelAppointment(a.id)}>Cancel</button>
-                ) : (
-                  <small>Can't be cancelled online within {CANCEL_DAYS_NOTICE} days. Please call to change it.</small>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <h2>Appointment History</h2>
-        {history.length === 0 ? (
-          <p>No past appointments yet.</p>
-        ) : (
-          <ul>
-            {history.map((a) => (
-              <li key={a.id}>
-                {formatDateTime(a.starts_at)}: {a.packages?.name ?? 'Detail'}, {formatPrice(a.total_price_cents)} ({a.status})
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="container">
-          <button onClick={signOut}>Sign Out</button>{' '}
-          <button onClick={() => navigate('navigate_to')}>Home</button>
+            <section className="panel">
+              <h2>My Vehicles</h2>
+              {loading ? (
+                <p className="muted">Loading...</p>
+              ) : vehicles.length === 0 ? (
+                <p className="muted">No saved vehicles yet. They're saved when you book.</p>
+              ) : (
+                <ul className="rows">
+                  {vehicles.map((v) => (
+                    <li key={v.id}>
+                      <span>
+                        {vehicleLabel(v)}
+                        {v.color && <><br /><small>{v.color}</small></>}
+                      </span>
+                      {v.condition && <span className="tag">{v.condition} condition</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
         </div>
       </div>
     </SiteLayout>

@@ -1,132 +1,259 @@
-/* Clean design used on every page. Each page is wrapped in <SiteLayout> (see SiteLayout.jsx).
-   Everything is inside .styled, so it doesn't fight with the basic styles in src/index.css.
+/* Design used on every page. Each page is wrapped in <SiteLayout> (see SiteLayout.jsx).
    :where(.styled) adds no extra weight, so a page's own CSS file can still change these rules.
-   Sizes use clamp(min, grows with screen, max) so pages fit every monitor. */
+   Colors and fonts are the variables in src/index.css. */
 
-.styled {
-  --text: #111111;
-  --muted: #6b6b6b;
-  --line: #e6e6e6;
-  --soft: #f7f7f7;
-  --accent: #1d4ed8;
-  --error: #b91c1c;
-
-  color: var(--text);
-  font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
-  font-size: clamp(15px, 0.35vw + 12px, 18px);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* SITE LAYOUT (SiteLayout.jsx). Width grows with the screen. */
+/* SITE FRAME: header on top, footer at the bottom */
 
 .site {
-  width: min(100% - 2 * clamp(16px, 4vw, 48px), 1400px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-main {
+  flex: 1;
+  width: 100%;
+}
+
+/* Centered content. Used by pages, and by the parts inside full-width bands. */
+.wrap {
+  width: min(100% - 2 * clamp(18px, 4vw, 48px), 1180px);
   margin: 0 auto;
-  padding-bottom: 48px;
 }
 
 .site-header {
+  background-color: var(--green);
+  color: white;
+}
+
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 14px 0;
+}
+
+.styled .site-brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-:where(.styled) .site-brand,
-:where(.styled) .site-link {
-  padding: 0;
+  gap: 11px;
+  margin-right: auto;
+  padding: 4px 0;
   border: none;
   background: none;
-  color: var(--text);
+  color: white;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: left;
 }
 
-.site-brand {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.site-brand svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 22px;
+}
+
+.styled .site-link {
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--mist);
+  font-weight: 500;
+}
+
+.styled .site-link:hover {
+  color: white;
+}
+
+.styled .site-link[aria-current] {
+  border-bottom-color: #f0592f;
+  color: white;
 }
 
 .site-user {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: var(--muted);
-  font-size: 0.93em;
+  padding-left: 22px;
+  border-left: 1px solid var(--green-soft);
+  color: white;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-:where(.styled) .site-brand:hover,
-:where(.styled) .site-link:hover {
-  color: var(--accent);
+.styled .site-header button:focus-visible,
+.styled .site-footer button:focus-visible {
+  outline-color: white;
+}
+
+.site-footer {
+  background-color: var(--green);
+  color: var(--mist);
+  font-size: 0.94rem;
+}
+
+.site-footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 26px 0;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .styled .site-brand {
+    width: 100%;
+    font-size: 1.22rem;
+  }
+
+  .site-nav {
+    width: 100%;
+  }
+
+  .site-user {
+    display: none;
+  }
 }
 
 /* PAGE CONTAINER */
 
 :where(.styled) .page {
-  max-width: 900px;
-  padding: clamp(24px, 5vw, 64px) 0;
+  width: min(100% - 2 * clamp(18px, 4vw, 48px), 1180px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 60px) 0 clamp(48px, 7vw, 88px);
+}
+
+/* Sign in, Staff only, Confirmation: one narrow column */
+:where(.styled) .page.narrow {
+  max-width: 560px;
 }
 
 /* TEXT */
 
 :where(.styled) h1 {
-  margin: 0 0 0.6em;
-  color: inherit;
-  font-size: clamp(28px, 3vw, 46px);
+  margin: 0 0 0.3em;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 4.6vw, 3.4rem);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
 }
 
 :where(.styled) h2 {
-  margin: 2em 0 0.75em;
-  color: inherit;
-  font-size: 1.15em;
+  margin: 0 0 0.5em;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
   font-weight: 600;
+  line-height: 1.1;
+}
+
+:where(.styled) h3 {
+  margin: 0 0 0.35em;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 :where(.styled) p {
+  max-width: 68ch;
   margin: 0 0 1em;
-  color: inherit;
-  font-size: inherit;
 }
 
-:where(.styled) .muted {
+:where(.styled) .muted,
+:where(.styled) small {
   color: var(--muted);
 }
 
-:where(.styled) [role='alert'] {
+:where(.styled) small {
+  font-size: 0.92em;
+}
+
+.styled .lead {
+  margin-bottom: 1.6em;
+  color: var(--muted);
+  font-size: 1.12rem;
+}
+
+/* MESSAGES: role="alert" is an error, className="notice" is news */
+
+:where(.styled) [role='alert'],
+:where(.styled) .notice {
+  max-width: none;
+  margin: 1em 0;
+  padding: 0.7em 1em;
+  border-left: 4px solid var(--error);
+  border-radius: 4px 8px 8px 4px;
+  background-color: var(--error-soft);
   color: var(--error);
 }
 
-/* BUTTONS. Main actions: className="primary" */
+:where(.styled) .notice {
+  border-left-color: var(--good);
+  background-color: var(--good-soft);
+  color: #0d3d2d;
+}
+
+/* BUTTONS. Main action on a page: className="primary" */
 
 :where(.styled) button {
-  padding: 0.6em 1.1em;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background-color: white;
-  color: var(--text);
+  padding: 0.62em 1.15em;
+  border: 1px solid #a9bab4;
+  border-radius: 7px;
+  background-color: var(--surface);
+  color: var(--ink);
   font: inherit;
+  font-weight: 500;
+  line-height: 1.3;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
 
 :where(.styled) button:hover {
-  border-color: var(--text);
+  border-color: var(--ink);
 }
 
-:where(.styled) button.primary,
-:where(.styled) button.selected {
-  border-color: var(--text);
-  background-color: var(--text);
+:where(.styled) button.primary {
+  border-color: var(--accent);
+  background-color: var(--accent);
   color: white;
+  font-weight: 600;
 }
 
 :where(.styled) button.primary:hover {
-  border-color: var(--accent);
-  background-color: var(--accent);
+  border-color: var(--accent-dark);
+  background-color: var(--accent-dark);
+}
+
+:where(.styled) button.small {
+  padding: 0.35em 0.8em;
+  font-size: 0.94rem;
+}
+
+/* Looks like a link */
+:where(.styled) button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 :where(.styled) button:disabled {
@@ -134,130 +261,360 @@
   cursor: default;
 }
 
-:where(.styled) button:focus-visible {
-  outline: 2px solid var(--accent);
+:where(.styled) button:focus-visible,
+:where(.styled) input:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* FORM INPUTS */
+/* Row of buttons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1.6em;
+}
+
+/* FORMS. One input: <div className="field"><label/><input/></div> */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 1.15em;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* No empty space under the last field of a panel */
+.panel .field:last-child:not(.field-grid .field) {
+  margin-bottom: 0;
+}
+
+.panel > .field-grid:last-child {
+  margin-bottom: -1.15em;
+}
+
+/* Fields next to each other when there is room */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 0 18px;
+}
+
+:where(.styled) label {
+  font-weight: 500;
+}
 
 :where(.styled) input,
 :where(.styled) select,
 :where(.styled) textarea {
-  max-width: 100%;
-  padding: 0.6em 0.8em;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background-color: white;
-  color: var(--text);
+  width: 100%;
+  padding: 0.62em 0.8em;
+  border: 1px solid #a9bab4;
+  border-radius: 7px;
+  background-color: var(--surface);
+  color: var(--ink);
   font: inherit;
+}
+
+:where(.styled) textarea {
+  resize: vertical;
+}
+
+:where(.styled) input::placeholder,
+:where(.styled) textarea::placeholder {
+  color: #74857e;
 }
 
 :where(.styled) input:focus,
 :where(.styled) select:focus,
 :where(.styled) textarea:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(15 43 39 / 0.16);
 }
 
 :where(.styled) input[type='radio'],
 :where(.styled) input[type='checkbox'] {
-  width: 1.05em;
-  height: 1.05em;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin: 0;
   padding: 0;
-  vertical-align: -0.15em;
-  accent-color: var(--text);
+  accent-color: var(--accent);
 }
 
-:where(.styled) label {
-  font-size: 0.95em;
+/* Checkbox with its text */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* Choices shown as boxes: radio button + name + explanation */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+  margin: 0 0 1.2em;
+  padding: 0;
+  border: 0;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #a9bab4;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.option input {
+  margin-top: 0.2em !important;
+}
+
+.option:hover {
+  border-color: var(--ink);
+}
+
+.option:has(input:checked) {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.option small {
+  display: block;
+  font-weight: 400;
 }
 
 /* BOXES AND LISTS */
 
-/* Boxed section, e.g. Upcoming Jobs on the admin dashboard */
-:where(.styled).card {
-  margin: 1.5em 0;
-  padding: 1.25em 1.5em;
+.panel {
+  margin-bottom: 20px;
+  padding: clamp(18px, 2.6vw, 28px);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
+  background-color: var(--surface);
 }
 
-:where(.styled).card h2 {
-  margin-top: 0;
+.panel > :last-child {
+  margin-bottom: 0;
 }
 
-/* One item in a list with a line under it */
-:where(.styled) .list-row {
-  padding: 0.9em 0;
+:where(.styled) .rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.styled) .rows > * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
 
-:where(.styled) .list-row:last-child {
+:where(.styled) .rows > :first-child {
+  padding-top: 4px;
+}
+
+:where(.styled) .rows > :last-child {
+  padding-bottom: 4px;
   border-bottom: none;
 }
 
-:where(.styled) .container {
-  padding: 0;
+/* Status of an appointment, role of an employee, ... */
+.tag {
+  display: inline-block;
+  padding: 0.1em 0.65em;
+  border-radius: 5px;
+  background-color: #e3ebe8;
+  color: #2d423b;
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-/* Row of buttons: only a .container that holds nothing but buttons,
-   so a .container around a heading or form fields still stacks normally */
-:where(.styled) .container:not(:has(> :not(button))) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 1.5em;
+.tag.good {
+  background-color: var(--good-soft);
+  color: var(--good);
 }
 
-:where(.styled) hr {
-  margin: 1.25em 0;
-  border: 0;
-  border-top: 1px solid var(--line);
+.tag.bad {
+  background-color: var(--error-soft);
+  color: var(--error);
 }
 
-:where(.styled) ul {
-  padding-left: 1.2em;
+.tag.accent {
+  background-color: var(--accent-soft);
+  color: var(--accent-dark);
 }
 
-:where(.styled) li {
-  margin-bottom: 0.4em;
-}
+/* TABLES (staff pages). .table-scroll lets wide tables scroll on phones. */
 
-/* TABLES (admin lists) */
+.table-scroll {
+  overflow-x: auto;
+}
 
 :where(.styled) table {
   width: 100%;
   border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
 :where(.styled) th,
 :where(.styled) td {
-  padding: 0.65em 0.8em;
+  padding: 0.7em 1.1em 0.7em 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
+  vertical-align: top;
+}
+
+:where(.styled) tr:last-child td {
+  border-bottom: none;
 }
 
 :where(.styled) th {
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: 0.93rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-/* ADMIN DASHBOARD: wider page, each section in its own box */
+/* SMALL HELPERS */
 
-:where(.styled) .admin-page {
-  max-width: none;
+.styled .notice.error {
+  border-left-color: var(--error);
+  background-color: var(--error-soft);
+  color: var(--error);
 }
 
-:where(.styled) .admin-page > section {
-  margin: 1.5em 0;
-  padding: 1.25em 1.5em;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+/* Input with a button next to it */
+.input-with-button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-:where(.styled) .admin-page > section > h2:first-child {
-  margin-top: 0;
+.input-with-button > input {
+  flex: 1 1 240px;
+  width: auto;
+}
+
+/* Only for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Title on the left, main button on the right */
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 24px;
+}
+
+/* Two columns: appointments, and the smaller boxes next to them (My Profile) */
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+}
+
+@media (min-width: 900px) {
+  .profile {
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  }
+}
+
+.rows p {
+  margin: 0 0 4px;
+}
+
+.row-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Filter buttons above a list */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 16px;
+}
+
+.styled .filters button[aria-pressed='true'] {
+  border-color: var(--green);
+  background-color: var(--green);
+  color: white;
+}
+
+/* Review page: label, value, Change */
+.summary {
+  margin: 0;
+}
+
+.summary > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary > div:first-child {
+  padding-top: 0;
+}
+
+.summary > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.summary dt {
+  color: var(--muted);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.summary dd small {
+  display: block;
+  font-weight: 400;
 }

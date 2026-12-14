@@ -67,26 +67,34 @@ function ManageEmployees({ onChange }) {
       <h2>Employees</h2>
       <p>Employees can view the dashboard and clients. Only the owner can manage employees and prices.</p>
 
-      <ul>
+      <ul className="rows">
         {staff.map((person) => (
-          <li key={person.id} style={{ marginBottom: '6px' }}>
-            {person.full_name || '(no name)'} ({person.email}), <strong>{person.role}</strong>
+          <li key={person.id}>
+            <span>
+              {person.full_name || '(no name)'} <span className="tag">{person.role}</span>
+              <br />
+              <small>{person.email}</small>
+            </span>
             {person.role === 'employee' && (
-              <>{' '}<button onClick={() => removeEmployee(person)}>Remove</button></>
+              <button className="small" onClick={() => removeEmployee(person)}>Remove</button>
             )}
           </li>
         ))}
       </ul>
 
       <form onSubmit={addEmployee}>
-        <label htmlFor="employee-email">Add an employee by email</label><br />
-        <input id="employee-email" type="email" placeholder="employee@example.com"
-          value={email} onChange={(e) => { setEmail(e.target.value); setMessage('') }} />
-        {' '}<button type="submit">Add Employee</button>
+        <div className="field">
+          <label htmlFor="employee-email">Add an employee by email</label>
+          <div className="input-with-button">
+            <input id="employee-email" type="email" placeholder="employee@example.com"
+              value={email} onChange={(e) => { setEmail(e.target.value); setMessage('') }} />
+            <button type="submit">Add Employee</button>
+          </div>
+          <span className="field-hint">They need to create an account on the Sign In page first.</span>
+        </div>
       </form>
-      <p><small>They need to create an account on the Sign In page first.</small></p>
 
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status" className="notice">{message}</p>}
     </section>
   )
 }

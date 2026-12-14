@@ -1,6 +1,28 @@
-
 /* GLOBAL STYLES */
-/* These apply to every page. */
+/* Colors and fonts used on every page. Change them here and the whole site follows.
+   The colors come from the hero photo: garage green, the orange of the brush, foam white. */
+
+:root {
+  --ink: #10211e;        /* text */
+  --muted: #55665f;      /* quieter text */
+  --line: #d2dcd8;       /* borders */
+  --paper: #eef3f1;      /* page background */
+  --surface: #ffffff;    /* cards and inputs */
+  --green: #0f2b27;      /* header, hero, footer */
+  --green-soft: #1d443e; /* lines and buttons on green */
+  --mist: #b9cdc6;       /* quieter text on green */
+  --accent: #c93c17;     /* main buttons and the current choice */
+  --accent-dark: #a52e0f;
+  --accent-soft: #fbeae4;
+  --good: #17694d;
+  --good-soft: #def0e8;
+  --error: #9b1135;
+  --error-soft: #fbe6eb;
+
+  --font: Barlow, 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --radius: 10px;
+}
 
 * {
   box-sizing: border-box;
@@ -8,57 +30,21 @@
 
 body {
   margin: 0;
-  background-color: white;
-  color: black;
-  font-family: Arial, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* TEXT */
-
-h1 {
-  color: black;
-  font-size: 32px;
-}
-
-h2 {
-  color: black;
-  font-size: 24px;
-}
-
-p {
-  color: black;
-  font-size: 16px;
-}
-
-/* PAGE CONTAINER */
-/* Use className="page" on each page. */
-
-.page {
-  padding: 20px;
-}
-
-/* BUTTONS */
-
-button {
-  background-color: white;
-  color: black;
-  border: 1px solid black;
-  padding: 10px;
-  cursor: pointer;
-}
-
-/* FORM INPUTS */
-
-input, select, textarea {
-  background-color: white;
-  color: black;
-  border: 1px solid black;
-  padding: 10px;
-  font-family: Arial, sans-serif;
-}
-
-/* BASIC LAYOUT */
-
-.container {
-  padding: 10px;
+/* People who turned off animations in their system settings get none */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,213 @@
+/* Admin dashboard: side menu on the left, sections on the right.
+   General styles (buttons, tables, fields) are in src/components/SiteLayout.css. */
+
+.admin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 32px;
+}
+
+.admin-menu {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 0;
+  background-color: var(--paper);
+}
+
+.styled .admin-menu button {
+  padding: 0.4em 0.9em;
+  white-space: nowrap;
+}
+
+.admin-sections > .panel {
+  scroll-margin-top: 72px;
+}
+
+@media (min-width: 960px) {
+  .admin {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .admin-menu {
+    top: 16px;
+    flex-direction: column;
+    align-self: start;
+    gap: 0;
+    padding: 0;
+  }
+
+  .styled .admin-menu button {
+    padding: 0.5em 0 0.5em 14px;
+    border: none;
+    border-left: 3px solid var(--line);
+    border-radius: 0;
+    background: none;
+    text-align: left;
+  }
+
+  .styled .admin-menu button:hover {
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .admin-sections > .panel {
+    scroll-margin-top: 16px;
+  }
+}
+
+/* Inputs don't need the full width of the dashboard */
+.admin-sections .field {
+  max-width: 480px;
+}
+
+.admin-sections h3 {
+  margin-top: 1.4em;
+}
+
+.admin-sections .rows + form {
+  margin-top: 1.4em;
+}
+
+/* UPCOMING JOBS */
+
+.styled .rows > .job {
+  align-items: start;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 24px;
+  width: 100%;
+}
+
+.job h3 {
+  margin: 0;
+}
+
+.job p {
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .job {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+}
+
+/* WORK HOURS: one row per day */
+
+.hours-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hours-times {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.styled .hours-times input {
+  width: 140px;
+  padding: 0.4em 0.6em;
+}
+
+@media (max-width: 520px) {
+  .hours-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 0;
+  }
+
+  .styled .hours-times input {
+    flex: 1;
+    width: 0;
+  }
+}
+
+/* PACKAGES AND ADD-ONS */
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+}
+
+.service {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.service img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.service-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+}
+
+.service h4 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.service-body p {
+  flex: 1;
+  margin-bottom: 8px;
+}
+
+.service .actions {
+  margin-top: 12px;
+}
+
+.services-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 28px 0 12px;
+}
+
+.styled .services-top h3 {
+  margin: 0;
+}
+
+.service-form {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--paper);
+}
+
+.styled .service-form h3 {
+  margin-top: 0;
+}
+
+.service-form img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  margin-bottom: 14px;
+  border-radius: 6px;
+}

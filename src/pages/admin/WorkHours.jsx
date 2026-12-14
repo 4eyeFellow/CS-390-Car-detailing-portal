@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import { formatDateTime } from '../../lib/format'
+import { evansvilleInputToDate } from '../../lib/timeSlots'
 
 // US 6 (part): the owner sets the days and hours he works, plus days off.
 // Booking (book_appointment in the database) only allows times inside these hours
@@ -55,6 +56,10 @@ function WorkHours() {
 
   async function saveHours() {
     for (let i = 0; i < 7; i++) {
+      if (week[i].open && (!week[i].start || !week[i].end)) {
+        setMessage(`${DAYS[i]}: enter a start and an end time.`)
+        return
+      }
       if (week[i].open && week[i].end <= week[i].start) {
         setMessage(`${DAYS[i]}: the end time must be after the start time.`)
         return
@@ -82,9 +87,9 @@ function WorkHours() {
       setMessage('Pick when the time off starts and ends.')
       return
     }
-    // datetime-local values are in this computer's time zone
-    const startsAt = new Date(offStart)
-    const endsAt = new Date(offEnd)
+    // The form has no time zone, so read it as Evansville time like the rest of the site
+    const startsAt = evansvilleInputToDate(offStart)
+    const endsAt = evansvilleInputToDate(offEnd)
     if (endsAt <= startsAt) {
       setMessage('Time off must end after it starts.')
       return
@@ -119,62 +124,66 @@ function WorkHours() {
       <h2>Work Hours</h2>
       <p>Clients can only book inside these hours (travel time included).</p>
 
-      <table style={{ borderCollapse: 'collapse' }}>
-        <tbody>
-          {DAYS.map((name, i) => (
-            <tr key={name}>
-              <td style={{ padding: '4px 10px 4px 0' }}>
-                <label>
-                  <input type="checkbox" checked={week[i].open}
-                    onChange={(e) => updateDay(i, { open: e.target.checked })} />
-                  {' '}{name}
-                </label>
-              </td>
-              <td style={{ padding: '4px 0' }}>
-                {week[i].open ? (
-                  <>
-                    <input type="time" aria-label={`${name} start`} value={week[i].start}
-                      onChange={(e) => updateDay(i, { start: e.target.value })} />
-                    {' to '}
-                    <input type="time" aria-label={`${name} end`} value={week[i].end}
-                      onChange={(e) => updateDay(i, { end: e.target.value })} />
-                  </>
-                ) : (
-                  <span>Closed</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p><button onClick={saveHours}>Save Work Hours</button></p>
+      {DAYS.map((name, i) => (
+        <div key={name} className="hours-row">
+          <label className="check">
+            <input type="checkbox" checked={week[i].open}
+              onChange={(e) => updateDay(i, { open: e.target.checked })} />
+            {name}
+          </label>
+          {week[i].open ? (
+            <div className="hours-times">
+              <input type="time" aria-label={`${name} start`} value={week[i].start}
+                onChange={(e) => updateDay(i, { start: e.target.value })} />
+              to
+              <input type="time" aria-label={`${name} end`} value={week[i].end}
+                onChange={(e) => updateDay(i, { end: e.target.value })} />
+            </div>
+          ) : (
+            <span className="muted">Closed</span>
+          )}
+        </div>
+      ))}
+      <div className="actions">
+        <button className="primary" onClick={saveHours}>Save Work Hours</button>
+      </div>
 
       <h3>Time Off</h3>
       {timeOff.length === 0 ? (
-        <p>No upcoming time off.</p>
+        <p className="muted">No upcoming time off.</p>
       ) : (
-        <ul>
+        <ul className="rows">
           {timeOff.map((t) => (
-            <li key={t.id} style={{ marginBottom: '6px' }}>
-              {formatDateTime(t.starts_at)} to {formatDateTime(t.ends_at)}
-              {t.reason && ` (${t.reason})`}{' '}
-              <button onClick={() => removeTimeOff(t.id)}>Remove</button>
+            <li key={t.id}>
+              <span>
+                {formatDateTime(t.starts_at)} to {formatDateTime(t.ends_at)}
+                {t.reason && <><br /><small>{t.reason}</small></>}
+              </span>
+              <button className="small" onClick={() => removeTimeOff(t.id)}>Remove</button>
             </li>
           ))}
         </ul>
       )}
 
       <form onSubmit={addTimeOff}>
-        <label htmlFor="off-start">From</label>{' '}
-        <input id="off-start" type="datetime-local" value={offStart} onChange={(e) => setOffStart(e.target.value)} />{' '}
-        <label htmlFor="off-end">to</label>{' '}
-        <input id="off-end" type="datetime-local" value={offEnd} onChange={(e) => setOffEnd(e.target.value)} />{' '}
-        <label htmlFor="off-reason">Reason (optional)</label>{' '}
-        <input id="off-reason" type="text" value={offReason} onChange={(e) => setOffReason(e.target.value)} />{' '}
+        <div className="field-grid">
+          <div className="field">
+            <label htmlFor="off-start">From</label>
+            <input id="off-start" type="datetime-local" value={offStart} onChange={(e) => setOffStart(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="off-end">to</label>
+            <input id="off-end" type="datetime-local" value={offEnd} onChange={(e) => setOffEnd(e.target.value)} />
+          </div>
+          <div className="field">
+            <label htmlFor="off-reason">Reason (optional)</label>
+            <input id="off-reason" type="text" value={offReason} onChange={(e) => setOffReason(e.target.value)} />
+          </div>
+        </div>
         <button type="submit">Add Time Off</button>
       </form>
 
-      {message && <p role="status">{message}</p>}
+      {message && <p role="status" className="notice">{message}</p>}
     </section>
   )
 }

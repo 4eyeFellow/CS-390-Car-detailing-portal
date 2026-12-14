@@ -18,8 +18,9 @@
 
 .date-picker-heading {
   margin: 0;
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.05em;
+  font-size: 1.35rem;
 }
 
 /* Month arrows */
@@ -42,9 +43,14 @@
   gap: 6px;
 }
 
+/* Rows exist for screen readers; the cells still line up in the grid */
+.date-picker-row {
+  display: contents;
+}
+
 .date-picker-weekday {
   text-align: center;
-  font-size: 0.8em;
+  font-size: 0.88em;
   color: var(--muted);
   padding-bottom: 4px;
 }
@@ -56,8 +62,8 @@
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background-color: white;
-  color: var(--text);
+  background-color: var(--surface);
+  color: var(--ink);
   font-weight: 600;
   display: flex;
   flex-direction: column;
@@ -73,7 +79,7 @@
 
 /* No open times that day */
 .date-picker .date-picker-day.closed {
-  background-color: var(--soft);
+  background-color: var(--paper);
   color: var(--muted);
   font-weight: 400;
   opacity: 1;
@@ -83,14 +89,14 @@
 .date-picker .date-picker-day.outside {
   border-color: transparent;
   background-color: transparent;
-  color: var(--line);
+  color: #93a59e;
   font-weight: 400;
   opacity: 1;
 }
 
 .date-picker .date-picker-day.picked {
-  border-color: var(--text);
-  background-color: var(--text);
+  border-color: var(--green);
+  background-color: var(--green);
   color: white;
 }
 
@@ -130,7 +136,7 @@
   align-items: center;
   gap: 6px;
   margin: 0.8em 0 0.3em;
-  font-size: 0.8em;
+  font-size: 0.88em;
   color: var(--muted);
 }
 
@@ -145,7 +151,7 @@
   margin-left: 10px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background-color: var(--soft);
+  background-color: var(--paper);
 }
 
 /* Times for the picked day */
@@ -169,10 +175,9 @@
 .date-picker-summary {
   flex: 1 1 100%;
   padding: 0.8em 1em;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: 8px;
-  background-color: var(--soft);
+  border-left: 4px solid var(--good);
+  border-radius: 4px 8px 8px 4px;
+  background-color: var(--good-soft);
 }
 
 .date-picker-group {
@@ -181,9 +186,7 @@
 
 .date-picker-group-label {
   margin: 0 0 0.4em;
-  font-size: 0.8em;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.92em;
   color: var(--muted);
 }
 
@@ -197,9 +200,9 @@
   min-width: 92px;
   padding: 0.5em 0.9em;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background-color: white;
-  color: var(--text);
+  border-radius: 7px;
+  background-color: var(--surface);
+  color: var(--ink);
 }
 
 .date-picker .date-picker-slot:hover {
@@ -217,37 +220,14 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Phones: cells shrink to fit the screen */
-@media (max-width: 420px) {
-  .date-picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.6em;
-}
-
-.date-picker-heading {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1.05em;
-}
-
-/* Month arrows */
-.date-picker .date-picker-arrow {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 1.3em;
-  line-height: 1;
-}
-
-.date-picker .date-picker-arrow:disabled {
-  opacity: 0.3;
-}
-
-.date-picker-grid {
-    grid-template-columns: repeat(7, 1fr);
+/* Small screens: cells shrink to fit */
+@media (max-width: 480px) {
+  .date-picker-calendar {
     width: 100%;
+  }
+
+  .date-picker-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
   }
 }

@@ -57,6 +57,7 @@ function UpcomingJobs() {
       {loading && <p className="muted">Loading...</p>}
       {error && <p role="alert">{error}</p>}
       {!loading && !error && jobs.length === 0 && <p className="muted">No upcoming jobs.</p>}
+      <div className="rows">
       {jobs.map((job, index) => {
         const previous = jobs[index - 1]
         const sameDay = previous && evansvilleDay(previous.ends_at) === evansvilleDay(job.starts_at)
@@ -65,26 +66,33 @@ function UpcomingJobs() {
         const gapMinutes = sameDay ? Math.round((new Date(job.starts_at) - new Date(previous.ends_at)) / 60000) : null
 
         return (
-          <div key={job.id} className="list-row">
-            <strong>{formatDateTime(job.starts_at)}</strong> - {job.packages?.name}
-            <br />Client: {job.profiles?.full_name || '-'}
-            <br />Address: {job.service_address}
-            <br />Travel time: {formatDuration(job.travel_minutes)}
-            {' '}(leave by {formatDateTime(new Date(new Date(job.starts_at) - job.travel_minutes * 60000))})
-            {sameDay && (
-              <>
-                <br />Drive from previous job:{' '}
-                {drive === undefined ? 'calculating...'
-                  : drive === null ? 'unknown'
-                  : formatDuration(drive)}
-                {drive > gapMinutes && (
-                  <strong role="alert"> - not enough time between jobs ({formatDuration(Math.max(gapMinutes, 0))} free)</strong>
-                )}
-              </>
-            )}
+          <div key={job.id} className="job">
+            <div>
+              <h3>{formatDateTime(job.starts_at)}</h3>
+              <small>{job.packages?.name}</small>
+            </div>
+            <div>
+              <p><strong>{job.profiles?.full_name || '(no name)'}</strong>, {job.service_address}</p>
+              <p className="muted">
+                Leave by {formatDateTime(new Date(new Date(job.starts_at) - job.travel_minutes * 60000))}
+                {' '}(travel time: {formatDuration(job.travel_minutes)})
+              </p>
+              {sameDay && (
+                <p className="muted">
+                  Drive from previous job:{' '}
+                  {drive === undefined ? 'calculating...'
+                    : drive === null ? 'unknown'
+                    : formatDuration(drive)}
+                </p>
+              )}
+              {drive != null && drive > gapMinutes && (
+                <p role="alert">Not enough time between jobs: only {formatDuration(Math.max(gapMinutes, 0))} free.</p>
+              )}
+            </div>
           </div>
         )
       })}
+      </div>
     </section>
   )
 }
