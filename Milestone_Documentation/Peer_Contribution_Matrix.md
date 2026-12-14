@@ -118,7 +118,7 @@ Double checked project board and updated after final code push, added deployment
 </br>
 Contribution: 25%</br>
 
-Z</br>
+Zeke Grant</br>
 Developer</br>
 Updated date picker, recorded demo video, reviewed code back end
 </br>
