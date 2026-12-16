@@ -130,8 +130,8 @@ Set up the slide show template, Finalized the readme, Added code instructions
 </br>
 Contribution: 25%</br>
 
-J</br>
+Jakub Nowicki</br>
 Developer</br>
-Polished visuals
+Redesigned all pages, finished the review, confirmation and appointments pages so bookings are saved, fixed address search and added address suggestions, fixed bugs, added new tests
 </br>
 Contribution: 25%</br>
